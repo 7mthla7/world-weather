@@ -18,9 +18,10 @@
   --transition:.2s ease;
 }
 [data-theme="light"]{
-  --bg:#f0f4f8;--bg2:#e2e8f0;--bg3:#cbd5e1;--card:#ffffff;--card2:#f8fafc;
-  --border:#e2e8f0;--text:#0f172a;--text2:#475569;--text3:#94a3b8;
-  --shadow:0 4px 24px rgba(0,0,0,.1);
+  --bg:#dbeeff;--bg2:#c2deff;--bg3:#a8cefc;--card:#eef6ff;--card2:#e0f0ff;
+  --border:#7ab8f5;--text:#0a1f3c;--text2:#1e4a80;--text3:#4a7ab5;
+  --accent:#1d6fe8;--accent2:#2d8ef8;
+  --shadow:0 4px 24px rgba(29,111,232,.15);
 }
 html{scroll-behavior:smooth}
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;transition:background var(--transition),color var(--transition)}
@@ -33,7 +34,7 @@ a{text-decoration:none;color:inherit}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
 .container{max-width:1400px;margin:0 auto;padding:0 20px}
 #navbar{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);transition:background var(--transition)}
-[data-theme="light"] #navbar{background:rgba(240,244,248,.88)}
+[data-theme="light"] #navbar{background:rgba(198,228,255,.92)}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;max-width:1400px;margin:0 auto;gap:12px}
 .nav-logo{display:flex;align-items:center;gap:8px;font-size:1.15rem;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
 .nav-logo .logo-icon{font-size:1.4rem}
@@ -73,12 +74,12 @@ a{text-decoration:none;color:inherit}
 #hero.hbg-snowy  {background:linear-gradient(160deg,#111e2e 0%,#1a2f45 55%,#0d1e35 100%)}
 #hero.hbg-stormy {background:linear-gradient(160deg,#0d0820 0%,#160d26 55%,#1e1035 100%)}
 #hero.hbg-night  {background:linear-gradient(160deg,#06091a 0%,#0d1530 55%,#080d1a 100%)}
-[data-theme="light"] #hero.hbg-clear  {background:linear-gradient(160deg,#dbeafe 0%,#eff6ff 50%,#f0f9ff 100%)}
-[data-theme="light"] #hero.hbg-cloudy {background:linear-gradient(160deg,#e2e8f0 0%,#f0f4f8 50%,#e8eef5 100%)}
-[data-theme="light"] #hero.hbg-rainy  {background:linear-gradient(160deg,#dbeafe 0%,#eff6ff 50%,#e0f2fe 100%)}
-[data-theme="light"] #hero.hbg-snowy  {background:linear-gradient(160deg,#f0f9ff 0%,#e0f2fe 50%,#ecfeff 100%)}
-[data-theme="light"] #hero.hbg-stormy {background:linear-gradient(160deg,#ede9fe 0%,#f3e8ff 50%,#faf5ff 100%)}
-[data-theme="light"] #hero.hbg-night  {background:linear-gradient(160deg,#e0e7ff 0%,#eef2ff 50%,#f5f3ff 100%)}
+[data-theme="light"] #hero.hbg-clear  {background:linear-gradient(160deg,#4facfe 0%,#74c0fc 40%,#a5d8ff 100%)}
+[data-theme="light"] #hero.hbg-cloudy {background:linear-gradient(160deg,#74b8e8 0%,#90c8f0 50%,#b8dcf8 100%)}
+[data-theme="light"] #hero.hbg-rainy  {background:linear-gradient(160deg,#2575d0 0%,#3a8ae0 50%,#5ba0e8 100%)}
+[data-theme="light"] #hero.hbg-snowy  {background:linear-gradient(160deg,#a0d8f8 0%,#c0e8ff 50%,#d8f0ff 100%)}
+[data-theme="light"] #hero.hbg-stormy {background:linear-gradient(160deg,#2a3a9a 0%,#3a50c0 50%,#5068d8 100%)}
+[data-theme="light"] #hero.hbg-night  {background:linear-gradient(160deg,#1a2a7a 0%,#2a3a9a 50%,#3a4ab0 100%)}
 /* floating orb animation */
 #hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(59,130,246,.15),transparent);pointer-events:none;animation:heroOrb 8s ease-in-out infinite alternate}
 #hero::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(96,165,250,.07) 0%,transparent 70%);top:-100px;right:-80px;pointer-events:none;animation:heroOrb2 11s ease-in-out infinite alternate}
@@ -129,12 +130,12 @@ a{text-decoration:none;color:inherit}
 .weather-card.night:hover  {box-shadow:0 12px 40px rgba(49,46,129,.3);border-color:#2a3a80}
 
 /* ── light-mode overrides ── */
-[data-theme="light"] .weather-card.sunny  {background:linear-gradient(145deg,#fffbea 0%,#fff3c0 60%,#fff 100%);border-color:#e5c340}
-[data-theme="light"] .weather-card.cloudy {background:linear-gradient(145deg,#f0f4f8 0%,#e8eef5 60%,#fff 100%);border-color:#b0bfcf}
-[data-theme="light"] .weather-card.rainy  {background:linear-gradient(145deg,#eaf4ff 0%,#d8ecff 60%,#fff 100%);border-color:#80b8f0}
-[data-theme="light"] .weather-card.snowy  {background:linear-gradient(145deg,#f0faff 0%,#e0f5ff 60%,#fff 100%);border-color:#80cce8}
-[data-theme="light"] .weather-card.stormy {background:linear-gradient(145deg,#f0eaff 0%,#e4d8ff 60%,#fff 100%);border-color:#9060d0}
-[data-theme="light"] .weather-card.night  {background:linear-gradient(145deg,#eaecff 0%,#d8dcff 60%,#fff 100%);border-color:#6070c0}
+[data-theme="light"] .weather-card.sunny  {background:linear-gradient(145deg,#fff9c4 0%,#ffe066 60%,#eef6ff 100%);border-color:#f0c820}
+[data-theme="light"] .weather-card.cloudy {background:linear-gradient(145deg,#c8dff8 0%,#a8ccf0 60%,#eef6ff 100%);border-color:#6aaae0}
+[data-theme="light"] .weather-card.rainy  {background:linear-gradient(145deg,#a0c8f8 0%,#7aaee8 60%,#eef6ff 100%);border-color:#3a88d8}
+[data-theme="light"] .weather-card.snowy  {background:linear-gradient(145deg,#d8f0ff 0%,#b8e4ff 60%,#eef6ff 100%);border-color:#60c0f0}
+[data-theme="light"] .weather-card.stormy {background:linear-gradient(145deg,#c0b0f0 0%,#9a80e0 60%,#eef6ff 100%);border-color:#7050d0}
+[data-theme="light"] .weather-card.night  {background:linear-gradient(145deg,#b0c0f0 0%,#8898e0 60%,#eef6ff 100%);border-color:#4860c8}
 .card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px}
 .card-country{display:flex;align-items:center;gap:8px;min-width:0}
 .card-flag{font-size:1.5rem;line-height:1;flex-shrink:0}
@@ -284,12 +285,12 @@ a{text-decoration:none;color:inherit}
 .feat-card.snowy  {border-color:#2a5a7a;background:linear-gradient(145deg,#111e2e 0%,#1a2f45 60%,var(--card) 100%)}
 .feat-card.stormy {border-color:#4a2080;background:linear-gradient(145deg,#160d26 0%,#1e1035 60%,var(--card) 100%)}
 .feat-card.night  {border-color:#1a2a50;background:linear-gradient(145deg,#080d1a 0%,#0d1530 60%,var(--card) 100%)}
-[data-theme="light"] .feat-card.sunny  {border-color:#e5c340;background:linear-gradient(145deg,#fffbea 0%,#fff3c0 60%,#fff 100%)}
-[data-theme="light"] .feat-card.cloudy {border-color:#b0bfcf;background:linear-gradient(145deg,#f0f4f8 0%,#e8eef5 60%,#fff 100%)}
-[data-theme="light"] .feat-card.rainy  {border-color:#80b8f0;background:linear-gradient(145deg,#eaf4ff 0%,#d8ecff 60%,#fff 100%)}
-[data-theme="light"] .feat-card.snowy  {border-color:#80cce8;background:linear-gradient(145deg,#f0faff 0%,#e0f5ff 60%,#fff 100%)}
-[data-theme="light"] .feat-card.stormy {border-color:#9060d0;background:linear-gradient(145deg,#f0eaff 0%,#e4d8ff 60%,#fff 100%)}
-[data-theme="light"] .feat-card.night  {border-color:#6070c0;background:linear-gradient(145deg,#eaecff 0%,#d8dcff 60%,#fff 100%)}
+[data-theme="light"] .feat-card.sunny  {border-color:#f0c820;background:linear-gradient(145deg,#fff9c4 0%,#ffe066 60%,#eef6ff 100%)}
+[data-theme="light"] .feat-card.cloudy {border-color:#6aaae0;background:linear-gradient(145deg,#c8dff8 0%,#a8ccf0 60%,#eef6ff 100%)}
+[data-theme="light"] .feat-card.rainy  {border-color:#3a88d8;background:linear-gradient(145deg,#a0c8f8 0%,#7aaee8 60%,#eef6ff 100%)}
+[data-theme="light"] .feat-card.snowy  {border-color:#60c0f0;background:linear-gradient(145deg,#d8f0ff 0%,#b8e4ff 60%,#eef6ff 100%)}
+[data-theme="light"] .feat-card.stormy {border-color:#7050d0;background:linear-gradient(145deg,#c0b0f0 0%,#9a80e0 60%,#eef6ff 100%)}
+[data-theme="light"] .feat-card.night  {border-color:#4860c8;background:linear-gradient(145deg,#b0c0f0 0%,#8898e0 60%,#eef6ff 100%)}
 .feat-loading .sk{margin-bottom:6px}
 .feat-err{text-align:center;padding:10px 0;font-size:.76rem;color:var(--red)}
 .feat-err button{margin-top:5px;font-size:.72rem;padding:3px 10px;border-radius:5px;background:var(--red);color:#fff;border:none;cursor:pointer}
