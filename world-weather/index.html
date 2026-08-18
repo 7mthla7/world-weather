@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>World Weather — Real-time Global Weather</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#273549;--card:#1e293b;--card2:#273549;
+  --border:#334155;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --accent:#3b82f6;--accent2:#60a5fa;--green:#22c55e;--yellow:#eab308;
+  --orange:#f97316;--red:#ef4444;--purple:#a855f7;
+  --shadow:0 4px 24px rgba(0,0,0,.4);--radius:16px;--radius-sm:10px;
+  --transition:.2s ease;
+}
+[data-theme="light"]{
+  --bg:#f0f4f8;--bg2:#e2e8f0;--bg3:#cbd5e1;--card:#ffffff;--card2:#f8fafc;
+  --border:#e2e8f0;--text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --shadow:0 4px 24px rgba(0,0,0,.1);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;transition:background var(--transition),color var(--transition)}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input{font-family:inherit}
+img{display:block}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.container{max-width:1400px;margin:0 auto;padding:0 20px}
+#navbar{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);transition:background var(--transition)}
+[data-theme="light"] #navbar{background:rgba(240,244,248,.88)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;max-width:1400px;margin:0 auto;gap:12px}
+.nav-logo{display:flex;align-items:center;gap:8px;font-size:1.15rem;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.nav-logo .logo-icon{font-size:1.4rem}
+.nav-logo span{color:var(--accent2)}
+.nav-search{flex:1;max-width:440px;position:relative}
+.nav-search input{width:100%;padding:8px 36px 8px 38px;border-radius:50px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:.88rem;outline:none;transition:border-color var(--transition)}
+.nav-search input:focus{border-color:var(--accent)}
+.nav-search .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:.85rem}
+.nav-search .sc{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:.95rem;line-height:1;padding:2px 4px;display:none;border-radius:4px}
+.nav-search .sc:hover{background:var(--bg3);color:var(--text)}
+.nav-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.btn-ic{padding:7px 10px;border-radius:8px;color:var(--text2);font-size:.78rem;font-weight:600;border:1px solid var(--border);background:var(--bg2);transition:all var(--transition);white-space:nowrap}
+.btn-ic:hover{background:var(--bg3);color:var(--text)}
+.btn-ic.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* theme toggle */
+#theme-toggle{width:44px;height:24px;border-radius:50px;border:1px solid var(--border);background:var(--bg2);padding:0;cursor:pointer;position:relative;flex-shrink:0;transition:background var(--transition),border-color var(--transition)}
+#theme-toggle::before{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--text2);transition:transform .25s ease,background .25s ease}
+[data-theme="light"] #theme-toggle::before{transform:translateX(20px);background:var(--accent)}
+#theme-toggle .ticon{position:absolute;top:50%;font-size:.65rem;line-height:1;transform:translateY(-50%);pointer-events:none;transition:opacity .2s}
+#theme-toggle .ticon-moon{left:4px;opacity:1}
+#theme-toggle .ticon-sun{right:4px;opacity:0}
+[data-theme="light"] #theme-toggle .ticon-moon{opacity:0}
+[data-theme="light"] #theme-toggle .ticon-sun{opacity:1}
+.sdrop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);z-index:200;max-height:320px;overflow-y:auto;display:none}
+.sdrop.open{display:block}
+.si-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:background var(--transition)}
+.si-item:hover{background:var(--bg2)}
+.si-item .sflag{font-size:1.3rem;line-height:1;flex-shrink:0}
+.si-item .sinfo strong{font-size:.86rem;display:block;line-height:1.3}
+.si-item .sinfo span{font-size:.74rem;color:var(--text3)}
+.si-nores{padding:14px;text-align:center;color:var(--text3);font-size:.85rem}
+/* ── dynamic hero background ── */
+#hero{padding:68px 20px 52px;text-align:center;position:relative;overflow:hidden;transition:background 1.2s ease}
+#hero.hbg-clear  {background:linear-gradient(160deg,#0f172a 0%,#1a2540 40%,#1e3a5f 100%)}
+#hero.hbg-cloudy {background:linear-gradient(160deg,#1a2030 0%,#252f3e 50%,#1e293b 100%)}
+#hero.hbg-rainy  {background:linear-gradient(160deg,#0c1e35 0%,#0f2a4a 55%,#0a1a30 100%)}
+#hero.hbg-snowy  {background:linear-gradient(160deg,#111e2e 0%,#1a2f45 55%,#0d1e35 100%)}
+#hero.hbg-stormy {background:linear-gradient(160deg,#0d0820 0%,#160d26 55%,#1e1035 100%)}
+#hero.hbg-night  {background:linear-gradient(160deg,#06091a 0%,#0d1530 55%,#080d1a 100%)}
+[data-theme="light"] #hero.hbg-clear  {background:linear-gradient(160deg,#dbeafe 0%,#eff6ff 50%,#f0f9ff 100%)}
+[data-theme="light"] #hero.hbg-cloudy {background:linear-gradient(160deg,#e2e8f0 0%,#f0f4f8 50%,#e8eef5 100%)}
+[data-theme="light"] #hero.hbg-rainy  {background:linear-gradient(160deg,#dbeafe 0%,#eff6ff 50%,#e0f2fe 100%)}
+[data-theme="light"] #hero.hbg-snowy  {background:linear-gradient(160deg,#f0f9ff 0%,#e0f2fe 50%,#ecfeff 100%)}
+[data-theme="light"] #hero.hbg-stormy {background:linear-gradient(160deg,#ede9fe 0%,#f3e8ff 50%,#faf5ff 100%)}
+[data-theme="light"] #hero.hbg-night  {background:linear-gradient(160deg,#e0e7ff 0%,#eef2ff 50%,#f5f3ff 100%)}
+/* floating orb animation */
+#hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(59,130,246,.15),transparent);pointer-events:none;animation:heroOrb 8s ease-in-out infinite alternate}
+#hero::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(96,165,250,.07) 0%,transparent 70%);top:-100px;right:-80px;pointer-events:none;animation:heroOrb2 11s ease-in-out infinite alternate}
+@keyframes heroOrb{0%{opacity:.6;transform:scale(1)}100%{opacity:1;transform:scale(1.08)}}
+@keyframes heroOrb2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-40px,30px) scale(1.15)}}
+.hero-title{font-size:clamp(1.9rem,5vw,3.6rem);font-weight:800;line-height:1.1;margin-bottom:12px;background:linear-gradient(135deg,var(--text) 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(.95rem,2vw,1.15rem);color:var(--text2);max-width:500px;margin:0 auto 32px}
+.hero-search{max-width:540px;margin:0 auto;position:relative}
+.hero-search input{width:100%;padding:15px 48px 15px 50px;border-radius:50px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;outline:none;box-shadow:var(--shadow);transition:border-color var(--transition)}
+.hero-search input:focus{border-color:var(--accent)}
+.hero-search .hsi{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:1.1rem;pointer-events:none}
+.hero-search .hsc{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:1rem;line-height:1;padding:3px 6px;border-radius:6px;display:none;background:none;border:none;cursor:pointer}
+.hero-search .hsc:hover{background:var(--bg3);color:var(--text)}
+.hero-stats{display:flex;justify-content:center;gap:28px;margin-top:36px;flex-wrap:wrap}
+.hero-stat .num{font-size:1.65rem;font-weight:700;color:var(--accent2)}
+.hero-stat .lbl{font-size:.74rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.hero-actions{display:flex;justify-content:center;gap:10px;margin-top:24px;flex-wrap:wrap}
+.btn-pr{padding:11px 26px;border-radius:50px;background:var(--accent);color:#fff;font-weight:600;font-size:.9rem;border:none;transition:opacity var(--transition),transform var(--transition)}
+.btn-pr:hover{opacity:.85;transform:translateY(-1px)}
+.btn-sc{padding:11px 26px;border-radius:50px;background:var(--bg3);color:var(--text);font-weight:600;font-size:.9rem;border:1px solid var(--border);transition:background var(--transition)}
+.btn-sc:hover{background:var(--border)}
+.section{padding:36px 0}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap;row-gap:10px}
+.sec-title{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;flex-shrink:0}
+.sec-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:24px}
+.fbtn{padding:6px 14px;border-radius:50px;font-size:.78rem;font-weight:500;border:1px solid var(--border);background:var(--bg2);color:var(--text2);transition:all var(--transition)}
+.fbtn:hover{background:var(--bg3);color:var(--text)}
+.fbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.weather-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition),background var(--transition);position:relative;overflow:hidden}
+.weather-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+
+/* ── condition backgrounds (dark mode) ── */
+.weather-card.sunny  {background:linear-gradient(145deg,#292310 0%,#3d2f0a 60%,#1e293b 100%);border-color:#7c5c0a}
+.weather-card.cloudy {background:linear-gradient(145deg,#1a2030 0%,#252f3e 60%,#1e293b 100%);border-color:#3a4a60}
+.weather-card.rainy  {background:linear-gradient(145deg,#0c1e35 0%,#0f2a4a 60%,#1e293b 100%);border-color:#1a4a7a}
+.weather-card.snowy  {background:linear-gradient(145deg,#111e2e 0%,#1a2f45 60%,#1e293b 100%);border-color:#2a5a7a}
+.weather-card.stormy {background:linear-gradient(145deg,#160d26 0%,#1e1035 60%,#1e293b 100%);border-color:#4a2080}
+.weather-card.night  {background:linear-gradient(145deg,#080d1a 0%,#0d1530 60%,#1e293b 100%);border-color:#1a2a50}
+
+.weather-card.sunny:hover  {box-shadow:0 12px 40px rgba(251,191,36,.25);border-color:#b08020}
+.weather-card.cloudy:hover {box-shadow:0 12px 40px rgba(100,116,139,.2);border-color:#5a6a80}
+.weather-card.rainy:hover  {box-shadow:0 12px 40px rgba(59,130,246,.25);border-color:#2a6aaa}
+.weather-card.snowy:hover  {box-shadow:0 12px 40px rgba(125,211,252,.2);border-color:#3a7aaa}
+.weather-card.stormy:hover {box-shadow:0 12px 40px rgba(107,33,168,.3);border-color:#7040c0}
+.weather-card.night:hover  {box-shadow:0 12px 40px rgba(49,46,129,.3);border-color:#2a3a80}
+
+/* ── light-mode overrides ── */
+[data-theme="light"] .weather-card.sunny  {background:linear-gradient(145deg,#fffbea 0%,#fff3c0 60%,#fff 100%);border-color:#e5c340}
+[data-theme="light"] .weather-card.cloudy {background:linear-gradient(145deg,#f0f4f8 0%,#e8eef5 60%,#fff 100%);border-color:#b0bfcf}
+[data-theme="light"] .weather-card.rainy  {background:linear-gradient(145deg,#eaf4ff 0%,#d8ecff 60%,#fff 100%);border-color:#80b8f0}
+[data-theme="light"] .weather-card.snowy  {background:linear-gradient(145deg,#f0faff 0%,#e0f5ff 60%,#fff 100%);border-color:#80cce8}
+[data-theme="light"] .weather-card.stormy {background:linear-gradient(145deg,#f0eaff 0%,#e4d8ff 60%,#fff 100%);border-color:#9060d0}
+[data-theme="light"] .weather-card.night  {background:linear-gradient(145deg,#eaecff 0%,#d8dcff 60%,#fff 100%);border-color:#6070c0}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px}
+.card-country{display:flex;align-items:center;gap:8px;min-width:0}
+.card-flag{font-size:1.5rem;line-height:1;flex-shrink:0}
+.card-names{min-width:0}
+.card-cname{font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-capital{font-size:.74rem;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-wicon{font-size:2rem;line-height:1;flex-shrink:0}
+.card-main{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:10px;gap:8px}
+.card-temp{font-size:2.6rem;font-weight:300;line-height:1;letter-spacing:-2px}
+.card-temp sup{font-size:1.1rem;font-weight:400;vertical-align:super;letter-spacing:0}
+.card-desc{text-align:right;min-width:0}
+.card-cond{font-size:.82rem;font-weight:500;color:var(--text2)}
+.card-feels{font-size:.72rem;color:var(--text3);margin-top:1px}
+.card-details{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-bottom:12px}
+.card-det{display:flex;align-items:center;gap:4px;font-size:.72rem;color:var(--text2)}
+.card-det .di{color:var(--text3);width:12px;text-align:center;flex-shrink:0}
+.card-time-block{border-top:1px solid var(--border);padding-top:10px;margin-top:2px}
+.ctl-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.ctl{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text3)}
+.clock-toggle{font-size:.65rem;padding:2px 7px;border-radius:50px;border:1px solid var(--border);background:var(--bg3);color:var(--text3);cursor:pointer;line-height:1.6;transition:background var(--transition),color var(--transition)}
+.clock-toggle:hover{background:var(--border);color:var(--text)}
+.ct{font-size:1.25rem;font-weight:600;color:var(--accent2);letter-spacing:.02em}
+.cd{font-size:.72rem;color:var(--text3);margin-top:1px}
+.cupdated{font-size:.62rem;color:var(--text3);margin-top:4px}
+/* analog clock */
+.analog-clock{display:none;margin:4px auto 2px;width:72px;height:72px}
+.analog-clock.vis{display:block}
+.analog-clock circle.face{fill:var(--bg3);stroke:var(--border);stroke-width:1.5}
+.analog-clock line.hand-h{stroke:var(--text);stroke-width:3;stroke-linecap:round}
+.analog-clock line.hand-m{stroke:var(--accent2);stroke-width:2;stroke-linecap:round}
+.analog-clock line.hand-s{stroke:var(--red,#ef4444);stroke-width:1;stroke-linecap:round}
+.analog-clock circle.pivot{fill:var(--text)}
+.card-err{padding:10px;background:rgba(239,68,68,.08);border-radius:8px;text-align:center}
+.card-err p{font-size:.76rem;color:var(--red);margin-bottom:6px}
+.card-err button{font-size:.72rem;padding:4px 10px;border-radius:5px;background:var(--red);color:#fff;font-weight:500}
+.card-loading{display:flex;flex-direction:column;gap:7px;padding:4px 0}
+.sk{background:linear-gradient(90deg,var(--bg2) 25%,var(--bg3) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:5px}
+.sk.h-xl{height:44px}.sk.h-lg{height:28px}.sk.h-md{height:20px}.sk.h-sm{height:14px}
+.sk.w-h{width:50%}.sk.w-3q{width:75%}.sk.w-f{width:100%}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* card fade-in when weather data loads */
+@keyframes cardFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.weather-card.loaded{animation:cardFadeIn .35s ease forwards}
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:20px 14px;overflow-y:auto;backdrop-filter:blur(4px)}
+#modal-overlay.open{display:flex}
+#modal{background:var(--card);border-radius:var(--radius);width:100%;max-width:700px;margin:auto;box-shadow:0 24px 80px rgba(0,0,0,.55);position:relative;overflow:hidden;animation:slideUp .28s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mhdr{padding:22px 22px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.mcountry{display:flex;align-items:center;gap:12px}
+.mflag{font-size:2.8rem;line-height:1}
+.mnames h2{font-size:1.5rem;font-weight:700;line-height:1.2}
+.mnames p{color:var(--text3);font-size:.85rem;margin-top:2px}
+.mclose{padding:7px;border-radius:8px;color:var(--text2);font-size:1.3rem;line-height:1;flex-shrink:0;transition:background var(--transition)}
+.mclose:hover{background:var(--bg2)}
+.mbody{padding:22px}
+.modal-main{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:14px;flex-wrap:wrap}
+.mtempblock .tbig{font-size:4.5rem;font-weight:200;line-height:1;letter-spacing:-3px}
+.mtempblock .tbig sup{font-size:1.8rem;vertical-align:super;font-weight:300;letter-spacing:0}
+.mtempblock .hilo{font-size:.82rem;color:var(--text2);margin-top:3px}
+.mcond{text-align:right}
+.mcond .cicon{font-size:3.5rem;line-height:1;margin-bottom:3px}
+.mcond .cname{font-size:1rem;font-weight:600}
+.mcond .cfeels{font-size:.8rem;color:var(--text3)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.mstat{background:var(--bg2);border-radius:var(--radius-sm);padding:12px}
+.mstat .slabel{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:3px}
+.mstat .sval{font-size:1.1rem;font-weight:600}
+.mstat .sunit{font-size:.7rem;color:var(--text3);margin-left:2px}
+.msun{display:flex;gap:10px;margin-bottom:20px}
+.msun .sitem{flex:1;background:var(--bg2);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.msun .sitem .sico{font-size:1.6rem;margin-bottom:3px}
+.msun .sitem .slbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text3)}
+.msun .sitem .stim{font-size:1rem;font-weight:600;margin-top:2px}
+.mtimebox{background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(96,165,250,.04));border:1px solid rgba(59,130,246,.2);border-radius:var(--radius-sm);padding:18px;text-align:center;margin-bottom:20px;margin-top:20px}
+.mtimebox .tlabel-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px}
+.mtimebox .tlabel{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3)}
+.mtimebox .clock-toggle{font-size:.65rem;padding:2px 9px;border-radius:50px;border:1px solid rgba(59,130,246,.3);background:rgba(59,130,246,.08);color:var(--accent2);cursor:pointer;line-height:1.6;transition:background .2s,color .2s}
+.mtimebox .clock-toggle:hover{background:rgba(59,130,246,.18)}
+.mtimebox .tbig{font-size:2.4rem;font-weight:700;color:var(--accent2);letter-spacing:.04em}
+.mtimebox .dstr{font-size:.9rem;color:var(--text2);margin-top:3px}
+.mtimebox .analog-clock{width:110px;height:110px;margin:8px auto 2px}
+.mfctitle{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:10px}
+.modal-tips{border-radius:var(--radius-sm);padding:16px;margin-bottom:20px;border:1px solid var(--border);background:var(--bg2)}
+.modal-tips .mtip-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:12px;font-weight:600}
+.modal-tips .mtip-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.modal-tips .mtip-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;font-size:.78rem;line-height:1.5;color:var(--text2);padding:14px 10px;border-radius:10px;background:var(--bg3);border:1px solid var(--border)}
+.modal-tips .mtip-item .mtico{font-size:1.6rem;line-height:1;flex-shrink:0}
+@media(max-width:480px){.modal-tips .mtip-list{grid-template-columns:1fr}}
+.fcscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.fcscroll::-webkit-scrollbar{height:3px}
+.fci{flex-shrink:0;background:var(--bg2);border-radius:var(--radius-sm);padding:10px 14px;text-align:center;min-width:82px}
+.fci .fctime{font-size:.68rem;color:var(--text3);margin-bottom:4px}
+.fci .fcico{font-size:1.35rem;margin-bottom:3px}
+.fci .fctemp{font-size:.88rem;font-weight:600}
+.fci .fcdesc{font-size:.62rem;color:var(--text3);margin-top:1px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mprov{font-size:.68rem;color:var(--text3);text-align:right;padding-top:10px;border-top:1px solid var(--border);margin-top:4px}
+/* forecast tabs */
+.fc-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:0}
+.fc-tab{padding:7px 16px;border-radius:8px 8px 0 0;font-size:.8rem;font-weight:600;color:var(--text3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color var(--transition),border-color var(--transition)}
+.fc-tab:hover{color:var(--text)}
+.fc-tab.active{color:var(--accent2);border-bottom-color:var(--accent2)}
+.fc-panel{display:none}.fc-panel.active{display:block}
+/* 7-day forecast rows */
+.week-row{display:grid;grid-template-columns:1fr auto auto auto auto;align-items:center;gap:10px 16px;padding:10px 14px;border-radius:var(--radius-sm);transition:background var(--transition)}
+.week-row:hover{background:var(--bg2)}
+.week-row+.week-row{border-top:1px solid var(--border)}
+.week-day{font-size:.85rem;font-weight:600}
+.week-cond{font-size:.8rem;color:var(--text3);display:flex;align-items:center;gap:6px}
+.week-cond .wico{font-size:1.2rem}
+.week-bar-wrap{display:flex;align-items:center;gap:6px;min-width:90px}
+.week-bar{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--orange));flex:1}
+.week-hi{font-size:.85rem;font-weight:700;min-width:32px;text-align:right}
+.week-lo{font-size:.82rem;color:var(--text3);min-width:32px;text-align:right}
+.week-pop{font-size:.75rem;color:var(--accent2);min-width:36px;text-align:right}
+@media(max-width:480px){.week-row{grid-template-columns:1fr auto auto auto}}
+/* ===== FEATURED SECTION ===== */
+#featured-section{padding:36px 0 0}
+.featured-scroll{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;position:relative;overflow:hidden;transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition)}
+.feat-card:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(0,0,0,.3)}
+/* top bar: badge on left, fav-btn on right — in normal flow, no overlap */
+.feat-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;min-height:26px}
+.feat-badge{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 8px;border-radius:50px;background:rgba(59,130,246,.18);color:var(--accent2);border:1px solid rgba(59,130,246,.25);flex-shrink:0}
+/* fav-btn inside featured card — override absolute positioning to flow inline */
+.feat-card .fav-btn{position:relative;top:auto;right:auto;left:auto;flex-shrink:0;width:26px;height:26px;font-size:.85rem}
+.feat-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.feat-flag{font-size:1.8rem;line-height:1}
+.feat-names .feat-country{font-size:.82rem;font-weight:700;line-height:1.2}
+.feat-names .feat-capital{font-size:.72rem;color:var(--text3)}
+.feat-main{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.feat-temp{font-size:2.2rem;font-weight:300;line-height:1;letter-spacing:-1.5px}
+.feat-temp sup{font-size:.9rem;font-weight:400;vertical-align:super;letter-spacing:0}
+.feat-right{text-align:right}
+.feat-icon{font-size:2rem;line-height:1;margin-bottom:2px}
+.feat-cond{font-size:.78rem;font-weight:500;color:var(--text2)}
+.feat-meta{display:flex;gap:10px;font-size:.72rem;color:var(--text2);margin-bottom:8px;flex-wrap:wrap}
+.feat-time-block{border-top:1px solid var(--border);padding-top:8px}
+.feat-time-block .ctl-row{margin-bottom:3px}
+.feat-time-block .ctl{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text3)}
+.feat-time-block .clock-toggle{font-size:.6rem;padding:1px 6px}
+.feat-time-block .ct{font-size:1.05rem;font-weight:600;color:var(--accent2)}
+.feat-time-block .analog-clock{width:60px;height:60px}
+/* condition tints on featured cards */
+.feat-card.sunny  {border-color:#7c5c0a;background:linear-gradient(145deg,#292310 0%,#3d2f0a 60%,var(--card) 100%)}
+.feat-card.cloudy {border-color:#3a4a60;background:linear-gradient(145deg,#1a2030 0%,#252f3e 60%,var(--card) 100%)}
+.feat-card.rainy  {border-color:#1a4a7a;background:linear-gradient(145deg,#0c1e35 0%,#0f2a4a 60%,var(--card) 100%)}
+.feat-card.snowy  {border-color:#2a5a7a;background:linear-gradient(145deg,#111e2e 0%,#1a2f45 60%,var(--card) 100%)}
+.feat-card.stormy {border-color:#4a2080;background:linear-gradient(145deg,#160d26 0%,#1e1035 60%,var(--card) 100%)}
+.feat-card.night  {border-color:#1a2a50;background:linear-gradient(145deg,#080d1a 0%,#0d1530 60%,var(--card) 100%)}
+[data-theme="light"] .feat-card.sunny  {border-color:#e5c340;background:linear-gradient(145deg,#fffbea 0%,#fff3c0 60%,#fff 100%)}
+[data-theme="light"] .feat-card.cloudy {border-color:#b0bfcf;background:linear-gradient(145deg,#f0f4f8 0%,#e8eef5 60%,#fff 100%)}
+[data-theme="light"] .feat-card.rainy  {border-color:#80b8f0;background:linear-gradient(145deg,#eaf4ff 0%,#d8ecff 60%,#fff 100%)}
+[data-theme="light"] .feat-card.snowy  {border-color:#80cce8;background:linear-gradient(145deg,#f0faff 0%,#e0f5ff 60%,#fff 100%)}
+[data-theme="light"] .feat-card.stormy {border-color:#9060d0;background:linear-gradient(145deg,#f0eaff 0%,#e4d8ff 60%,#fff 100%)}
+[data-theme="light"] .feat-card.night  {border-color:#6070c0;background:linear-gradient(145deg,#eaecff 0%,#d8dcff 60%,#fff 100%)}
+.feat-loading .sk{margin-bottom:6px}
+.feat-err{text-align:center;padding:10px 0;font-size:.76rem;color:var(--red)}
+.feat-err button{margin-top:5px;font-size:.72rem;padding:3px 10px;border-radius:5px;background:var(--red);color:#fff;border:none;cursor:pointer}
+/* search result label */
+#search-result-label{font-size:.8rem;color:var(--text3);margin-bottom:14px;min-height:20px;transition:opacity .2s}
+/* back-to-top button */
+#back-to-top{position:fixed;bottom:24px;left:24px;z-index:900;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 4px 16px rgba(59,130,246,.4)}
+#back-to-top.vis{opacity:1;pointer-events:auto}
+#back-to-top:hover{transform:translateY(-3px)}
+.load-more-wrap{text-align:center;margin:28px 0}
+#lmbtn{padding:11px 36px;border-radius:50px;background:var(--bg2);color:var(--text);border:1px solid var(--border);font-weight:600;font-size:.88rem;transition:background var(--transition)}
+#lmbtn:hover{background:var(--bg3)}
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-size:.82rem;box-shadow:var(--shadow);opacity:0;transform:translateX(16px);transition:opacity .3s,transform .3s;pointer-events:auto;max-width:280px}
+.toast.show{opacity:1;transform:translateX(0)}
+.toast.err{border-left:3px solid var(--red)}.toast.ok{border-left:3px solid var(--green)}.toast.inf{border-left:3px solid var(--accent)}
+#footer{background:var(--bg2);border-top:1px solid var(--border);padding:28px 20px;margin-top:50px;text-align:center}
+.footer-inner{max-width:1400px;margin:0 auto}
+.flogo{font-size:1.1rem;font-weight:700;margin-bottom:6px}.flogo span{color:var(--accent2)}
+.ftxt{font-size:.78rem;color:var(--text3);max-width:480px;margin:0 auto 12px}
+.flinks{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.flinks a{font-size:.76rem;color:var(--text3);transition:color var(--transition)}.flinks a:hover{color:var(--text)}
+#myloc-card{display:none;background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(168,85,247,.08));border:1px solid rgba(59,130,246,.25);border-radius:var(--radius);padding:20px;margin-bottom:24px;position:relative}
+#myloc-card.vis{display:block}
+#myloc-card h3{font-size:.95rem;font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+#myloc-card .cloc{position:absolute;top:10px;right:10px;color:var(--text3);font-size:1.1rem;padding:4px 7px;border-radius:6px;transition:background var(--transition)}
+#myloc-card .cloc:hover{background:var(--bg3)}
+@media(max-width:768px){
+  .nav-search{display:none}
+  .hero-title{font-size:1.9rem}
+  .modal-main{flex-direction:column;align-items:flex-start}
+  .mcond{text-align:left}
+  .mtimebox .tbig{font-size:1.9rem}
+  .cards-grid{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+  .hero-stats{gap:18px}
+  .mgrid{grid-template-columns:1fr}
+  .msun{flex-direction:column}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .7s linear infinite;display:inline-block}
+.nav-icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--bg2);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),color var(--transition),border-color var(--transition);flex-shrink:0;padding:0}
+.nav-icon-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--text3)}
+.nav-icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#refresh-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--bg2);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),color var(--transition);flex-shrink:0;padding:0}
+#refresh-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--text3)}
+#refresh-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ===== FAVOURITES ===== */
+.fav-btn{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),transform var(--transition);z-index:2;flex-shrink:0}
+.fav-btn:hover{background:var(--border);transform:scale(1.15)}
+.fav-btn.saved{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.45)}
+@keyframes favPop{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+.fav-btn.pop{animation:favPop .3s ease}
+#fav-section{display:none;padding:36px 0 0}
+#fav-section.vis{display:block}
+.fav-empty{font-size:.85rem;color:var(--text3);padding:16px 0;font-style:italic}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-container"></div>
+<script>
+
+// ===== COUNTRY DATABASE =====
+const COUNTRIES = [
+  {name:"Afghanistan",code:"AF",flag:"🇦🇫",capital:"Kabul",lat:34.5253,lon:69.1783,tz:"Asia/Kabul",region:"Asia"},
+  {name:"Albania",code:"AL",flag:"🇦🇱",capital:"Tirana",lat:41.3317,lon:19.8319,tz:"Europe/Tirane",region:"Europe"},
+  {name:"Algeria",code:"DZ",flag:"🇩🇿",capital:"Algiers",lat:36.7372,lon:3.0865,tz:"Africa/Algiers",region:"Africa"},
+  {name:"Andorra",code:"AD",flag:"🇦🇩",capital:"Andorra la Vella",lat:42.5075,lon:1.5218,tz:"Europe/Andorra",region:"Europe"},
+  {name:"Angola",code:"AO",flag:"🇦🇴",capital:"Luanda",lat:-8.8383,lon:13.2344,tz:"Africa/Luanda",region:"Africa"},
+  {name:"Antigua and Barbuda",code:"AG",flag:"🇦🇬",capital:"Saint John's",lat:17.1175,lon:-61.8456,tz:"America/Antigua",region:"Americas"},
+  {name:"Argentina",code:"AR",flag:"🇦🇷",capital:"Buenos Aires",lat:-34.6037,lon:-58.3816,tz:"America/Argentina/Buenos_Aires",region:"Americas"},
+  {name:"Armenia",code:"AM",flag:"🇦🇲",capital:"Yerevan",lat:40.1872,lon:44.5152,tz:"Asia/Yerevan",region:"Asia"},
+  {name:"Australia",code:"AU",flag:"🇦🇺",capital:"Canberra",lat:-35.2809,lon:149.1300,tz:"Australia/Sydney",region:"Oceania"},
+  {name:"Austria",code:"AT",flag:"🇦🇹",capital:"Vienna",lat:48.2092,lon:16.3728,tz:"Europe/Vienna",region:"Europe"},
+  {name:"Azerbaijan",code:"AZ",flag:"🇦🇿",capital:"Baku",lat:40.4093,lon:49.8671,tz:"Asia/Baku",region:"Asia"},
+  {name:"Bahamas",code:"BS",flag:"🇧🇸",capital:"Nassau",lat:25.0443,lon:-77.3504,tz:"America/Nassau",region:"Americas"},
+  {name:"Bahrain",code:"BH",flag:"🇧🇭",capital:"Manama",lat:26.2154,lon:50.5832,tz:"Asia/Bahrain",region:"Asia"},
+  {name:"Bangladesh",code:"BD",flag:"🇧🇩",capital:"Dhaka",lat:23.7115,lon:90.4111,tz:"Asia/Dhaka",region:"Asia"},
+  {name:"Barbados",code:"BB",flag:"🇧🇧",capital:"Bridgetown",lat:13.1132,lon:-59.5988,tz:"America/Barbados",region:"Americas"},
+  {name:"Belarus",code:"BY",flag:"🇧🇾",capital:"Minsk",lat:53.9045,lon:27.5615,tz:"Europe/Minsk",region:"Europe"},
+  {name:"Belgium",code:"BE",flag:"🇧🇪",capital:"Brussels",lat:50.8503,lon:4.3517,tz:"Europe/Brussels",region:"Europe"},
+  {name:"Belize",code:"BZ",flag:"🇧🇿",capital:"Belmopan",lat:17.2514,lon:-88.7590,tz:"America/Belize",region:"Americas"},
+  {name:"Benin",code:"BJ",flag:"🇧🇯",capital:"Porto-Novo",lat:6.3703,lon:2.3912,tz:"Africa/Porto-Novo",region:"Africa"},
+  {name:"Bhutan",code:"BT",flag:"🇧🇹",capital:"Thimphu",lat:27.4728,lon:89.6393,tz:"Asia/Thimphu",region:"Asia"},
+  {name:"Bolivia",code:"BO",flag:"🇧🇴",capital:"Sucre",lat:-19.0196,lon:-65.2619,tz:"America/La_Paz",region:"Americas"},
+  {name:"Bosnia and Herzegovina",code:"BA",flag:"🇧🇦",capital:"Sarajevo",lat:43.8563,lon:18.4131,tz:"Europe/Sarajevo",region:"Europe"},
+  {name:"Botswana",code:"BW",flag:"🇧🇼",capital:"Gaborone",lat:-24.6282,lon:25.9231,tz:"Africa/Gaborone",region:"Africa"},
+  {name:"Brazil",code:"BR",flag:"🇧🇷",capital:"Brasilia",lat:-15.7797,lon:-47.9297,tz:"America/Sao_Paulo",region:"Americas"},
+  {name:"Brunei",code:"BN",flag:"🇧🇳",capital:"Bandar Seri Begawan",lat:4.9400,lon:114.9480,tz:"Asia/Brunei",region:"Asia"},
+  {name:"Bulgaria",code:"BG",flag:"🇧🇬",capital:"Sofia",lat:42.7000,lon:23.3333,tz:"Europe/Sofia",region:"Europe"},
+  {name:"Burkina Faso",code:"BF",flag:"🇧🇫",capital:"Ouagadougou",lat:12.3572,lon:-1.5353,tz:"Africa/Ouagadougou",region:"Africa"},
+  {name:"Burundi",code:"BI",flag:"🇧🇮",capital:"Gitega",lat:-3.4264,lon:29.9306,tz:"Africa/Bujumbura",region:"Africa"},
+  {name:"Cabo Verde",code:"CV",flag:"🇨🇻",capital:"Praia",lat:14.9330,lon:-23.5133,tz:"Atlantic/Cape_Verde",region:"Africa"},
+  {name:"Cambodia",code:"KH",flag:"🇰🇭",capital:"Phnom Penh",lat:11.5564,lon:104.9282,tz:"Asia/Phnom_Penh",region:"Asia"},
+  {name:"Cameroon",code:"CM",flag:"🇨🇲",capital:"Yaoundé",lat:3.8667,lon:11.5167,tz:"Africa/Douala",region:"Africa"},
+  {name:"Canada",code:"CA",flag:"🇨🇦",capital:"Ottawa",lat:45.4215,lon:-75.6972,tz:"America/Toronto",region:"Americas"},
+  {name:"Central African Republic",code:"CF",flag:"🇨🇫",capital:"Bangui",lat:4.3612,lon:18.5550,tz:"Africa/Bangui",region:"Africa"},
+  {name:"Chad",code:"TD",flag:"🇹🇩",capital:"N'Djamena",lat:12.1048,lon:15.0445,tz:"Africa/Ndjamena",region:"Africa"},
+  {name:"Chile",code:"CL",flag:"🇨🇱",capital:"Santiago",lat:-33.4489,lon:-70.6693,tz:"America/Santiago",region:"Americas"},
+  {name:"China",code:"CN",flag:"🇨🇳",capital:"Beijing",lat:39.9042,lon:116.4074,tz:"Asia/Shanghai",region:"Asia"},
+  {name:"Colombia",code:"CO",flag:"🇨🇴",capital:"Bogotá",lat:4.7110,lon:-74.0721,tz:"America/Bogota",region:"Americas"},
+  {name:"Comoros",code:"KM",flag:"🇰🇲",capital:"Moroni",lat:-11.7022,lon:43.2551,tz:"Indian/Comoro",region:"Africa"},
+  {name:"Congo (Brazzaville)",code:"CG",flag:"🇨🇬",capital:"Brazzaville",lat:-4.2634,lon:15.2429,tz:"Africa/Brazzaville",region:"Africa"},
+  {name:"Congo (Kinshasa)",code:"CD",flag:"🇨🇩",capital:"Kinshasa",lat:-4.3317,lon:15.3139,tz:"Africa/Kinshasa",region:"Africa"},
+  {name:"Costa Rica",code:"CR",flag:"🇨🇷",capital:"San José",lat:9.9281,lon:-84.0907,tz:"America/Costa_Rica",region:"Americas"},
+  {name:"Croatia",code:"HR",flag:"🇭🇷",capital:"Zagreb",lat:45.8150,lon:15.9819,tz:"Europe/Zagreb",region:"Europe"},
+  {name:"Cuba",code:"CU",flag:"🇨🇺",capital:"Havana",lat:23.1136,lon:-82.3666,tz:"America/Havana",region:"Americas"},
+  {name:"Cyprus",code:"CY",flag:"🇨🇾",capital:"Nicosia",lat:35.1856,lon:33.3823,tz:"Asia/Nicosia",region:"Europe"},
+  {name:"Czech Republic",code:"CZ",flag:"🇨🇿",capital:"Prague",lat:50.0755,lon:14.4378,tz:"Europe/Prague",region:"Europe"},
+  {name:"Denmark",code:"DK",flag:"🇩🇰",capital:"Copenhagen",lat:55.6761,lon:12.5683,tz:"Europe/Copenhagen",region:"Europe"},
+  {name:"Djibouti",code:"DJ",flag:"🇩🇯",capital:"Djibouti",lat:11.5883,lon:43.1456,tz:"Africa/Djibouti",region:"Africa"},
+  {name:"Dominica",code:"DM",flag:"🇩🇲",capital:"Roseau",lat:15.3014,lon:-61.3881,tz:"America/Dominica",region:"Americas"},
+  {name:"Dominican Republic",code:"DO",flag:"🇩🇴",capital:"Santo Domingo",lat:18.4861,lon:-69.9312,tz:"America/Santo_Domingo",region:"Americas"},
+  {name:"Ecuador",code:"EC",flag:"🇪🇨",capital:"Quito",lat:-0.2299,lon:-78.5249,tz:"America/Guayaquil",region:"Americas"},
+  {name:"Egypt",code:"EG",flag:"🇪🇬",capital:"Cairo",lat:30.0444,lon:31.2357,tz:"Africa/Cairo",region:"Africa"},
+  {name:"El Salvador",code:"SV",flag:"🇸🇻",capital:"San Salvador",lat:13.6929,lon:-89.2182,tz:"America/El_Salvador",region:"Americas"},
+  {name:"Equatorial Guinea",code:"GQ",flag:"🇬🇶",capital:"Malabo",lat:3.7523,lon:8.7741,tz:"Africa/Malabo",region:"Africa"},
+  {name:"Eritrea",code:"ER",flag:"🇪🇷",capital:"Asmara",lat:15.3381,lon:38.9318,tz:"Africa/Asmara",region:"Africa"},
+  {name:"Estonia",code:"EE",flag:"🇪🇪",capital:"Tallinn",lat:59.4370,lon:24.7536,tz:"Europe/Tallinn",region:"Europe"},
+  {name:"Eswatini",code:"SZ",flag:"🇸🇿",capital:"Mbabane",lat:-26.3054,lon:31.1367,tz:"Africa/Mbabane",region:"Africa"},
+  {name:"Ethiopia",code:"ET",flag:"🇪🇹",capital:"Addis Ababa",lat:9.0320,lon:38.7469,tz:"Africa/Addis_Ababa",region:"Africa"},
+  {name:"Fiji",code:"FJ",flag:"🇫🇯",capital:"Suva",lat:-18.1416,lon:178.4419,tz:"Pacific/Fiji",region:"Oceania"},
+  {name:"Finland",code:"FI",flag:"🇫🇮",capital:"Helsinki",lat:60.1699,lon:24.9384,tz:"Europe/Helsinki",region:"Europe"},
+  {name:"France",code:"FR",flag:"🇫🇷",capital:"Paris",lat:48.8566,lon:2.3522,tz:"Europe/Paris",region:"Europe"},
+  {name:"Gabon",code:"GA",flag:"🇬🇦",capital:"Libreville",lat:0.3901,lon:9.4544,tz:"Africa/Libreville",region:"Africa"},
+  {name:"Gambia",code:"GM",flag:"🇬🇲",capital:"Banjul",lat:13.4531,lon:-16.5775,tz:"Africa/Banjul",region:"Africa"},
+  {name:"Georgia",code:"GE",flag:"🇬🇪",capital:"Tbilisi",lat:41.6941,lon:44.8337,tz:"Asia/Tbilisi",region:"Asia"},
+  {name:"Germany",code:"DE",flag:"🇩🇪",capital:"Berlin",lat:52.5200,lon:13.4050,tz:"Europe/Berlin",region:"Europe"},
+  {name:"Ghana",code:"GH",flag:"🇬🇭",capital:"Accra",lat:5.6037,lon:-0.1870,tz:"Africa/Accra",region:"Africa"},
+  {name:"Greece",code:"GR",flag:"🇬🇷",capital:"Athens",lat:37.9838,lon:23.7275,tz:"Europe/Athens",region:"Europe"},
+  {name:"Grenada",code:"GD",flag:"🇬🇩",capital:"Saint George's",lat:12.0561,lon:-61.7488,tz:"America/Grenada",region:"Americas"},
+  {name:"Guatemala",code:"GT",flag:"🇬🇹",capital:"Guatemala City",lat:14.6349,lon:-90.5069,tz:"America/Guatemala",region:"Americas"},
+  {name:"Guinea",code:"GN",flag:"🇬🇳",capital:"Conakry",lat:9.5370,lon:-13.6773,tz:"Africa/Conakry",region:"Africa"},
+  {name:"Guinea-Bissau",code:"GW",flag:"🇬🇼",capital:"Bissau",lat:11.8636,lon:-15.5977,tz:"Africa/Bissau",region:"Africa"},
+  {name:"Guyana",code:"GY",flag:"🇬🇾",capital:"Georgetown",lat:6.8013,lon:-58.1551,tz:"America/Guyana",region:"Americas"},
+  {name:"Haiti",code:"HT",flag:"🇭🇹",capital:"Port-au-Prince",lat:18.5944,lon:-72.3074,tz:"America/Port-au-Prince",region:"Americas"},
+  {name:"Honduras",code:"HN",flag:"🇭🇳",capital:"Tegucigalpa",lat:14.0723,lon:-87.2062,tz:"America/Tegucigalpa",region:"Americas"},
+  {name:"Hungary",code:"HU",flag:"🇭🇺",capital:"Budapest",lat:47.4979,lon:19.0402,tz:"Europe/Budapest",region:"Europe"},
+  {name:"Iceland",code:"IS",flag:"🇮🇸",capital:"Reykjavik",lat:64.1265,lon:-21.8174,tz:"Atlantic/Reykjavik",region:"Europe"},
+  {name:"India",code:"IN",flag:"🇮🇳",capital:"New Delhi",lat:28.6139,lon:77.2090,tz:"Asia/Kolkata",region:"Asia"},
+  {name:"Indonesia",code:"ID",flag:"🇮🇩",capital:"Jakarta",lat:-6.2088,lon:106.8456,tz:"Asia/Jakarta",region:"Asia"},
+  {name:"Iran",code:"IR",flag:"🇮🇷",capital:"Tehran",lat:35.6892,lon:51.3890,tz:"Asia/Tehran",region:"Asia"},
+  {name:"Iraq",code:"IQ",flag:"🇮🇶",capital:"Baghdad",lat:33.3152,lon:44.3661,tz:"Asia/Baghdad",region:"Asia"},
+  {name:"Ireland",code:"IE",flag:"🇮🇪",capital:"Dublin",lat:53.3498,lon:-6.2603,tz:"Europe/Dublin",region:"Europe"},
+  {name:"Israel",code:"IL",flag:"🇮🇱",capital:"Jerusalem",lat:31.7683,lon:35.2137,tz:"Asia/Jerusalem",region:"Asia"},
+  {name:"Italy",code:"IT",flag:"🇮🇹",capital:"Rome",lat:41.9028,lon:12.4964,tz:"Europe/Rome",region:"Europe"},
+  {name:"Jamaica",code:"JM",flag:"🇯🇲",capital:"Kingston",lat:17.9712,lon:-76.7936,tz:"America/Jamaica",region:"Americas"},
+  {name:"Japan",code:"JP",flag:"🇯🇵",capital:"Tokyo",lat:35.6762,lon:139.6503,tz:"Asia/Tokyo",region:"Asia"},
+  {name:"Jordan",code:"JO",flag:"🇯🇴",capital:"Amman",lat:31.9566,lon:35.9456,tz:"Asia/Amman",region:"Asia"},
+  {name:"Kazakhstan",code:"KZ",flag:"🇰🇿",capital:"Astana",lat:51.1801,lon:71.4460,tz:"Asia/Almaty",region:"Asia"},
+  {name:"Kenya",code:"KE",flag:"🇰🇪",capital:"Nairobi",lat:-1.2921,lon:36.8219,tz:"Africa/Nairobi",region:"Africa"},
+  {name:"Kiribati",code:"KI",flag:"🇰🇮",capital:"South Tarawa",lat:1.3291,lon:172.9795,tz:"Pacific/Tarawa",region:"Oceania"},
+  {name:"Kuwait",code:"KW",flag:"🇰🇼",capital:"Kuwait City",lat:29.3759,lon:47.9774,tz:"Asia/Kuwait",region:"Asia"},
+  {name:"Kyrgyzstan",code:"KG",flag:"🇰🇬",capital:"Bishkek",lat:42.8746,lon:74.5698,tz:"Asia/Bishkek",region:"Asia"},
+  {name:"Laos",code:"LA",flag:"🇱🇦",capital:"Vientiane",lat:17.9757,lon:102.6331,tz:"Asia/Vientiane",region:"Asia"},
+  {name:"Latvia",code:"LV",flag:"🇱🇻",capital:"Riga",lat:56.9460,lon:24.1059,tz:"Europe/Riga",region:"Europe"},
+  {name:"Lebanon",code:"LB",flag:"🇱🇧",capital:"Beirut",lat:33.8938,lon:35.5018,tz:"Asia/Beirut",region:"Asia"},
+  {name:"Lesotho",code:"LS",flag:"🇱🇸",capital:"Maseru",lat:-29.3142,lon:27.4833,tz:"Africa/Maseru",region:"Africa"},
+  {name:"Liberia",code:"LR",flag:"🇱🇷",capital:"Monrovia",lat:6.2907,lon:-10.7605,tz:"Africa/Monrovia",region:"Africa"},
+  {name:"Libya",code:"LY",flag:"🇱🇾",capital:"Tripoli",lat:32.9020,lon:13.1800,tz:"Africa/Tripoli",region:"Africa"},
+  {name:"Liechtenstein",code:"LI",flag:"🇱🇮",capital:"Vaduz",lat:47.1410,lon:9.5209,tz:"Europe/Vaduz",region:"Europe"},
+  {name:"Lithuania",code:"LT",flag:"🇱🇹",capital:"Vilnius",lat:54.6872,lon:25.2797,tz:"Europe/Vilnius",region:"Europe"},
+  {name:"Luxembourg",code:"LU",flag:"🇱🇺",capital:"Luxembourg",lat:49.6116,lon:6.1319,tz:"Europe/Luxembourg",region:"Europe"},
+  {name:"Madagascar",code:"MG",flag:"🇲🇬",capital:"Antananarivo",lat:-18.9137,lon:47.5361,tz:"Indian/Antananarivo",region:"Africa"},
+  {name:"Malawi",code:"MW",flag:"🇲🇼",capital:"Lilongwe",lat:-13.9626,lon:33.7741,tz:"Africa/Blantyre",region:"Africa"},
+  {name:"Malaysia",code:"MY",flag:"🇲🇾",capital:"Kuala Lumpur",lat:3.1390,lon:101.6869,tz:"Asia/Kuala_Lumpur",region:"Asia"},
+  {name:"Maldives",code:"MV",flag:"🇲🇻",capital:"Malé",lat:4.1755,lon:73.5093,tz:"Indian/Maldives",region:"Asia"},
+  {name:"Mali",code:"ML",flag:"🇲🇱",capital:"Bamako",lat:12.6392,lon:-8.0029,tz:"Africa/Bamako",region:"Africa"},
+  {name:"Malta",code:"MT",flag:"🇲🇹",capital:"Valletta",lat:35.8997,lon:14.5147,tz:"Europe/Malta",region:"Europe"},
+  {name:"Marshall Islands",code:"MH",flag:"🇲🇭",capital:"Majuro",lat:7.0897,lon:171.3802,tz:"Pacific/Majuro",region:"Oceania"},
+  {name:"Mauritania",code:"MR",flag:"🇲🇷",capital:"Nouakchott",lat:18.0858,lon:-15.9785,tz:"Africa/Nouakchott",region:"Africa"},
+  {name:"Mauritius",code:"MU",flag:"🇲🇺",capital:"Port Louis",lat:-20.1609,lon:57.4982,tz:"Indian/Mauritius",region:"Africa"},
+  {name:"Mexico",code:"MX",flag:"🇲🇽",capital:"Mexico City",lat:19.4326,lon:-99.1332,tz:"America/Mexico_City",region:"Americas"},
+  {name:"Micronesia",code:"FM",flag:"🇫🇲",capital:"Palikir",lat:6.9248,lon:158.1610,tz:"Pacific/Pohnpei",region:"Oceania"},
+  {name:"Moldova",code:"MD",flag:"🇲🇩",capital:"Chișinău",lat:47.0105,lon:28.8638,tz:"Europe/Chisinau",region:"Europe"},
+  {name:"Monaco",code:"MC",flag:"🇲🇨",capital:"Monaco",lat:43.7333,lon:7.4167,tz:"Europe/Monaco",region:"Europe"},
+  {name:"Mongolia",code:"MN",flag:"🇲🇳",capital:"Ulaanbaatar",lat:47.8864,lon:106.9057,tz:"Asia/Ulaanbaatar",region:"Asia"},
+  {name:"Montenegro",code:"ME",flag:"🇲🇪",capital:"Podgorica",lat:42.4304,lon:19.2594,tz:"Europe/Podgorica",region:"Europe"},
+  {name:"Morocco",code:"MA",flag:"🇲🇦",capital:"Rabat",lat:34.0209,lon:-6.8416,tz:"Africa/Casablanca",region:"Africa"},
+  {name:"Mozambique",code:"MZ",flag:"🇲🇿",capital:"Maputo",lat:-25.9692,lon:32.5732,tz:"Africa/Maputo",region:"Africa"},
+  {name:"Myanmar",code:"MM",flag:"🇲🇲",capital:"Naypyidaw",lat:19.7633,lon:96.0785,tz:"Asia/Rangoon",region:"Asia"},
+  {name:"Namibia",code:"NA",flag:"🇳🇦",capital:"Windhoek",lat:-22.5597,lon:17.0832,tz:"Africa/Windhoek",region:"Africa"},
+  {name:"Nauru",code:"NR",flag:"🇳🇷",capital:"Yaren",lat:-0.5477,lon:166.9209,tz:"Pacific/Nauru",region:"Oceania"},
+  {name:"Nepal",code:"NP",flag:"🇳🇵",capital:"Kathmandu",lat:27.7172,lon:85.3240,tz:"Asia/Kathmandu",region:"Asia"},
+  {name:"Netherlands",code:"NL",flag:"🇳🇱",capital:"Amsterdam",lat:52.3676,lon:4.9041,tz:"Europe/Amsterdam",region:"Europe"},
+  {name:"New Zealand",code:"NZ",flag:"🇳🇿",capital:"Wellington",lat:-41.2865,lon:174.7762,tz:"Pacific/Auckland",region:"Oceania"},
+  {name:"Nicaragua",code:"NI",flag:"🇳🇮",capital:"Managua",lat:12.1328,lon:-86.2504,tz:"America/Managua",region:"Americas"},
+  {name:"Niger",code:"NE",flag:"🇳🇪",capital:"Niamey",lat:13.5137,lon:2.1098,tz:"Africa/Niamey",region:"Africa"},
+  {name:"Nigeria",code:"NG",flag:"🇳🇬",capital:"Abuja",lat:9.0579,lon:7.4951,tz:"Africa/Lagos",region:"Africa"},
+  {name:"North Korea",code:"KP",flag:"🇰🇵",capital:"Pyongyang",lat:39.0392,lon:125.7625,tz:"Asia/Pyongyang",region:"Asia"},
+  {name:"North Macedonia",code:"MK",flag:"🇲🇰",capital:"Skopje",lat:41.9973,lon:21.4280,tz:"Europe/Skopje",region:"Europe"},
+  {name:"Norway",code:"NO",flag:"🇳🇴",capital:"Oslo",lat:59.9139,lon:10.7522,tz:"Europe/Oslo",region:"Europe"},
+  {name:"Oman",code:"OM",flag:"🇴🇲",capital:"Muscat",lat:23.6139,lon:58.5922,tz:"Asia/Muscat",region:"Asia"},
+  {name:"Pakistan",code:"PK",flag:"🇵🇰",capital:"Islamabad",lat:33.6844,lon:73.0479,tz:"Asia/Karachi",region:"Asia"},
+  {name:"Palau",code:"PW",flag:"🇵🇼",capital:"Ngerulmud",lat:7.5006,lon:134.6241,tz:"Pacific/Palau",region:"Oceania"},
+  {name:"Palestine",code:"PS",flag:"🇵🇸",capital:"Ramallah",lat:31.9038,lon:35.2034,tz:"Asia/Gaza",region:"Asia"},
+  {name:"Panama",code:"PA",flag:"🇵🇦",capital:"Panama City",lat:8.9936,lon:-79.5197,tz:"America/Panama",region:"Americas"},
+  {name:"Papua New Guinea",code:"PG",flag:"🇵🇬",capital:"Port Moresby",lat:-9.4438,lon:147.1803,tz:"Pacific/Port_Moresby",region:"Oceania"},
+  {name:"Paraguay",code:"PY",flag:"🇵🇾",capital:"Asunción",lat:-25.2867,lon:-57.6470,tz:"America/Asuncion",region:"Americas"},
+  {name:"Peru",code:"PE",flag:"🇵🇪",capital:"Lima",lat:-12.0464,lon:-77.0428,tz:"America/Lima",region:"Americas"},
+  {name:"Philippines",code:"PH",flag:"🇵🇭",capital:"Manila",lat:14.5995,lon:120.9842,tz:"Asia/Manila",region:"Asia"},
+  {name:"Poland",code:"PL",flag:"🇵🇱",capital:"Warsaw",lat:52.2297,lon:21.0122,tz:"Europe/Warsaw",region:"Europe"},
+  {name:"Portugal",code:"PT",flag:"🇵🇹",capital:"Lisbon",lat:38.7223,lon:-9.1393,tz:"Europe/Lisbon",region:"Europe"},
+  {name:"Qatar",code:"QA",flag:"🇶🇦",capital:"Doha",lat:25.2854,lon:51.5310,tz:"Asia/Qatar",region:"Asia"},
+  {name:"Romania",code:"RO",flag:"🇷🇴",capital:"Bucharest",lat:44.4268,lon:26.1025,tz:"Europe/Bucharest",region:"Europe"},
+  {name:"Russia",code:"RU",flag:"🇷🇺",capital:"Moscow",lat:55.7558,lon:37.6173,tz:"Europe/Moscow",region:"Europe"},
+  {name:"Rwanda",code:"RW",flag:"🇷🇼",capital:"Kigali",lat:-1.9441,lon:30.0619,tz:"Africa/Kigali",region:"Africa"},
+  {name:"Saint Kitts and Nevis",code:"KN",flag:"🇰🇳",capital:"Basseterre",lat:17.2948,lon:-62.7261,tz:"America/St_Kitts",region:"Americas"},
+  {name:"Saint Lucia",code:"LC",flag:"🇱🇨",capital:"Castries",lat:14.0101,lon:-60.9875,tz:"America/St_Lucia",region:"Americas"},
+  {name:"Saint Vincent and the Grenadines",code:"VC",flag:"🇻🇨",capital:"Kingstown",lat:13.1600,lon:-61.2248,tz:"America/St_Vincent",region:"Americas"},
+  {name:"Samoa",code:"WS",flag:"🇼🇸",capital:"Apia",lat:-13.8314,lon:-171.7518,tz:"Pacific/Apia",region:"Oceania"},
+  {name:"San Marino",code:"SM",flag:"🇸🇲",capital:"San Marino",lat:43.9424,lon:12.4578,tz:"Europe/San_Marino",region:"Europe"},
+  {name:"São Tomé and Príncipe",code:"ST",flag:"🇸🇹",capital:"São Tomé",lat:0.3365,lon:6.7273,tz:"Africa/Sao_Tome",region:"Africa"},
+  {name:"Saudi Arabia",code:"SA",flag:"🇸🇦",capital:"Riyadh",lat:24.6877,lon:46.7219,tz:"Asia/Riyadh",region:"Asia"},
+  {name:"Senegal",code:"SN",flag:"🇸🇳",capital:"Dakar",lat:14.7167,lon:-17.4677,tz:"Africa/Dakar",region:"Africa"},
+  {name:"Serbia",code:"RS",flag:"🇷🇸",capital:"Belgrade",lat:44.8176,lon:20.4569,tz:"Europe/Belgrade",region:"Europe"},
+  {name:"Seychelles",code:"SC",flag:"🇸🇨",capital:"Victoria",lat:-4.6191,lon:55.4513,tz:"Indian/Mahe",region:"Africa"},
+  {name:"Sierra Leone",code:"SL",flag:"🇸🇱",capital:"Freetown",lat:8.4657,lon:-13.2317,tz:"Africa/Freetown",region:"Africa"},
+  {name:"Singapore",code:"SG",flag:"🇸🇬",capital:"Singapore",lat:1.3521,lon:103.8198,tz:"Asia/Singapore",region:"Asia"},
+  {name:"Slovakia",code:"SK",flag:"🇸🇰",capital:"Bratislava",lat:48.1486,lon:17.1077,tz:"Europe/Bratislava",region:"Europe"},
+  {name:"Slovenia",code:"SI",flag:"🇸🇮",capital:"Ljubljana",lat:46.0511,lon:14.5051,tz:"Europe/Ljubljana",region:"Europe"},
+  {name:"Solomon Islands",code:"SB",flag:"🇸🇧",capital:"Honiara",lat:-9.4456,lon:160.0099,tz:"Pacific/Guadalcanal",region:"Oceania"},
+  {name:"Somalia",code:"SO",flag:"🇸🇴",capital:"Mogadishu",lat:2.0469,lon:45.3182,tz:"Africa/Mogadishu",region:"Africa"},
+  {name:"South Africa",code:"ZA",flag:"🇿🇦",capital:"Pretoria",lat:-25.7479,lon:28.2293,tz:"Africa/Johannesburg",region:"Africa"},
+  {name:"South Korea",code:"KR",flag:"🇰🇷",capital:"Seoul",lat:37.5665,lon:126.9780,tz:"Asia/Seoul",region:"Asia"},
+  {name:"South Sudan",code:"SS",flag:"🇸🇸",capital:"Juba",lat:4.8594,lon:31.5713,tz:"Africa/Juba",region:"Africa"},
+  {name:"Spain",code:"ES",flag:"🇪🇸",capital:"Madrid",lat:40.4168,lon:-3.7038,tz:"Europe/Madrid",region:"Europe"},
+  {name:"Sri Lanka",code:"LK",flag:"🇱🇰",capital:"Colombo",lat:6.9271,lon:79.8612,tz:"Asia/Colombo",region:"Asia"},
+  {name:"Sudan",code:"SD",flag:"🇸🇩",capital:"Khartoum",lat:15.5007,lon:32.5599,tz:"Africa/Khartoum",region:"Africa"},
+  {name:"Suriname",code:"SR",flag:"🇸🇷",capital:"Paramaribo",lat:5.8664,lon:-55.1668,tz:"America/Paramaribo",region:"Americas"},
+  {name:"Sweden",code:"SE",flag:"🇸🇪",capital:"Stockholm",lat:59.3293,lon:18.0686,tz:"Europe/Stockholm",region:"Europe"},
+  {name:"Switzerland",code:"CH",flag:"🇨🇭",capital:"Bern",lat:46.9480,lon:7.4474,tz:"Europe/Zurich",region:"Europe"},
+  {name:"Syria",code:"SY",flag:"🇸🇾",capital:"Damascus",lat:33.5138,lon:36.2765,tz:"Asia/Damascus",region:"Asia"},
+  {name:"Taiwan",code:"TW",flag:"🇹🇼",capital:"Taipei",lat:25.0330,lon:121.5654,tz:"Asia/Taipei",region:"Asia"},
+  {name:"Tajikistan",code:"TJ",flag:"🇹🇯",capital:"Dushanbe",lat:38.5737,lon:68.7738,tz:"Asia/Dushanbe",region:"Asia"},
+  {name:"Tanzania",code:"TZ",flag:"🇹🇿",capital:"Dodoma",lat:-6.1722,lon:35.7395,tz:"Africa/Dar_es_Salaam",region:"Africa"},
+  {name:"Thailand",code:"TH",flag:"🇹🇭",capital:"Bangkok",lat:13.7563,lon:100.5018,tz:"Asia/Bangkok",region:"Asia"},
+  {name:"Timor-Leste",code:"TL",flag:"🇹🇱",capital:"Dili",lat:-8.5569,lon:125.5789,tz:"Asia/Dili",region:"Asia"},
+  {name:"Togo",code:"TG",flag:"🇹🇬",capital:"Lomé",lat:6.1375,lon:1.2123,tz:"Africa/Lome",region:"Africa"},
+  {name:"Tonga",code:"TO",flag:"🇹🇴",capital:"Nukualofa",lat:-21.1343,lon:-175.2013,tz:"Pacific/Tongatapu",region:"Oceania"},
+  {name:"Trinidad and Tobago",code:"TT",flag:"🇹🇹",capital:"Port of Spain",lat:10.6524,lon:-61.5188,tz:"America/Port_of_Spain",region:"Americas"},
+  {name:"Tunisia",code:"TN",flag:"🇹🇳",capital:"Tunis",lat:36.8065,lon:10.1815,tz:"Africa/Tunis",region:"Africa"},
+  {name:"Turkey",code:"TR",flag:"🇹🇷",capital:"Ankara",lat:39.9334,lon:32.8597,tz:"Europe/Istanbul",region:"Europe"},
+  {name:"Turkmenistan",code:"TM",flag:"🇹🇲",capital:"Ashgabat",lat:37.9601,lon:58.3261,tz:"Asia/Ashgabat",region:"Asia"},
+  {name:"Tuvalu",code:"TV",flag:"🇹🇻",capital:"Funafuti",lat:-8.5211,lon:179.1983,tz:"Pacific/Funafuti",region:"Oceania"},
+  {name:"Uganda",code:"UG",flag:"🇺🇬",capital:"Kampala",lat:0.3476,lon:32.5825,tz:"Africa/Kampala",region:"Africa"},
+  {name:"Ukraine",code:"UA",flag:"🇺🇦",capital:"Kyiv",lat:50.4501,lon:30.5234,tz:"Europe/Kiev",region:"Europe"},
+  {name:"United Arab Emirates",code:"AE",flag:"🇦🇪",capital:"Abu Dhabi",lat:24.4539,lon:54.3773,tz:"Asia/Dubai",region:"Asia"},
+  {name:"United Kingdom",code:"GB",flag:"🇬🇧",capital:"London",lat:51.5074,lon:-0.1278,tz:"Europe/London",region:"Europe"},
+  {name:"United States",code:"US",flag:"🇺🇸",capital:"Washington D.C.",lat:38.9072,lon:-77.0369,tz:"America/New_York",region:"Americas"},
+  {name:"Uruguay",code:"UY",flag:"🇺🇾",capital:"Montevideo",lat:-34.9011,lon:-56.1645,tz:"America/Montevideo",region:"Americas"},
+  {name:"Uzbekistan",code:"UZ",flag:"🇺🇿",capital:"Tashkent",lat:41.2995,lon:69.2401,tz:"Asia/Tashkent",region:"Asia"},
+  {name:"Vanuatu",code:"VU",flag:"🇻🇺",capital:"Port Vila",lat:-17.7334,lon:168.3210,tz:"Pacific/Efate",region:"Oceania"},
+  {name:"Vatican City",code:"VA",flag:"🇻🇦",capital:"Vatican City",lat:41.9029,lon:12.4534,tz:"Europe/Vatican",region:"Europe"},
+  {name:"Venezuela",code:"VE",flag:"🇻🇪",capital:"Caracas",lat:10.4880,lon:-66.8792,tz:"America/Caracas",region:"Americas"},
+  {name:"Vietnam",code:"VN",flag:"🇻🇳",capital:"Hanoi",lat:21.0285,lon:105.8542,tz:"Asia/Ho_Chi_Minh",region:"Asia"},
+  {name:"Yemen",code:"YE",flag:"🇾🇪",capital:"Sana'a",lat:15.3694,lon:44.1910,tz:"Asia/Aden",region:"Asia"},
+  {name:"Zambia",code:"ZM",flag:"🇿🇲",capital:"Lusaka",lat:-15.4167,lon:28.2833,tz:"Africa/Lusaka",region:"Africa"},
+  {name:"Zimbabwe",code:"ZW",flag:"🇿🇼",capital:"Harare",lat:-17.8252,lon:31.0335,tz:"Africa/Harare",region:"Africa"}
+];
+
+// ===== STATE =====
+const state = {
+  unit: localStorage.getItem('ww_unit') || 'metric',
+  timeFormat: localStorage.getItem('ww_timefmt') || '12',
+  theme: localStorage.getItem('ww_theme') || 'dark',
+  filter: 'all',
+  searchQuery: '',
+  weatherCache: {},
+  forecastCache: {},
+  displayCount: 24,
+  refreshing: false,
+  myLocationWeather: null,
+  modalCountry: null,
+  clockIntervals: {},
+  clockView: {},   // 'digital' | 'analog' per country code
+  autoRefreshInterval: null,
+  favourites: JSON.parse(localStorage.getItem('ww_favourites') || '[]'),
+};
+
+// ===== OPEN-METEO API (no key required) =====
+const OM_BASE = 'https://api.open-meteo.com/v1/forecast';
+
+// WMO weather code → { label, icon, class }
+const WMO = {
+  0:  { label:'Clear Sky',        icon_day:'☀️',  icon_night:'🌙', cls:'sunny'  },
+  1:  { label:'Mainly Clear',     icon_day:'🌤️', icon_night:'🌙', cls:'sunny'  },
+  2:  { label:'Partly Cloudy',    icon_day:'⛅',  icon_night:'⛅', cls:'cloudy' },
+  3:  { label:'Overcast',         icon_day:'☁️',  icon_night:'☁️', cls:'cloudy' },
+  45: { label:'Foggy',            icon_day:'🌫️', icon_night:'🌫️', cls:'cloudy' },
+  48: { label:'Icy Fog',          icon_day:'🌫️', icon_night:'🌫️', cls:'snowy'  },
+  51: { label:'Light Drizzle',    icon_day:'🌦️', icon_night:'🌧️', cls:'rainy'  },
+  53: { label:'Drizzle',          icon_day:'🌧️', icon_night:'🌧️', cls:'rainy'  },
+  55: { label:'Heavy Drizzle',    icon_day:'🌧️', icon_night:'🌧️', cls:'rainy'  },
+  61: { label:'Light Rain',       icon_day:'🌧️', icon_night:'🌧️', cls:'rainy'  },
+  63: { label:'Rain',             icon_day:'🌧️', icon_night:'🌧️', cls:'rainy'  },
+  65: { label:'Heavy Rain',       icon_day:'🌧️', icon_night:'🌧️', cls:'rainy'  },
+  71: { label:'Light Snow',       icon_day:'🌨️', icon_night:'🌨️', cls:'snowy'  },
+  73: { label:'Snow',             icon_day:'❄️',  icon_night:'❄️', cls:'snowy'  },
+  75: { label:'Heavy Snow',       icon_day:'❄️',  icon_night:'❄️', cls:'snowy'  },
+  77: { label:'Snow Grains',      icon_day:'🌨️', icon_night:'🌨️', cls:'snowy'  },
+  80: { label:'Light Showers',    icon_day:'🌦️', icon_night:'🌧️', cls:'rainy'  },
+  81: { label:'Rain Showers',     icon_day:'🌧️', icon_night:'🌧️', cls:'rainy'  },
+  82: { label:'Heavy Showers',    icon_day:'🌧️', icon_night:'🌧️', cls:'rainy'  },
+  85: { label:'Snow Showers',     icon_day:'🌨️', icon_night:'🌨️', cls:'snowy'  },
+  86: { label:'Heavy Snow Showers',icon_day:'❄️', icon_night:'❄️', cls:'snowy'  },
+  95: { label:'Thunderstorm',     icon_day:'⛈️',  icon_night:'⛈️', cls:'stormy' },
+  96: { label:'Thunderstorm + Hail',icon_day:'⛈️',icon_night:'⛈️',cls:'stormy' },
+  99: { label:'Heavy Thunderstorm',icon_day:'⛈️', icon_night:'⛈️',cls:'stormy' },
+};
+
+function wmoInfo(code, isNight) {
+  const w = WMO[code] || { label:'Unknown', icon_day:'🌡️', icon_night:'🌡️', cls:'' };
+  return {
+    label: w.label,
+    icon:  isNight ? w.icon_night : w.icon_day,
+    cls:   isNight ? 'night' : w.cls,
+  };
+}
+
+function buildOMUrl(lat, lon, tz) {
+  const tUnit = state.unit === 'imperial' ? 'fahrenheit' : 'celsius';
+  const wUnit = state.unit === 'imperial' ? 'mph'        : 'kmh';
+  return `${OM_BASE}?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,` +
+    `wind_speed_10m,wind_direction_10m,surface_pressure,visibility,cloud_cover,` +
+    `precipitation_probability,uv_index,is_day` +
+    `&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,` +
+    `uv_index_max,precipitation_probability_max,precipitation_sum,wind_speed_10m_max` +
+    `&hourly=temperature_2m,weather_code,precipitation_probability` +
+    `&timezone=${encodeURIComponent(tz)}` +
+    `&wind_speed_unit=${wUnit}` +
+    `&temperature_unit=${tUnit}` +
+    `&forecast_days=7`;
+}
+
+async function fetchWeather(country) {
+  const key = country.code;
+  const cached = state.weatherCache[key];
+  if (cached && (Date.now() - cached.ts) < 600000) return cached.data;
+  const url = buildOMUrl(country.lat, country.lon, country.tz);
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('api_error');
+  const d = await r.json();
+  state.weatherCache[key] = { data: d, ts: Date.now() };
+  return d;
+}
+
+async function fetchByCoords(lat, lon) {
+  // For "my location" — use UTC timezone, we'll display local system time
+  const tempUnit = state.unit === 'imperial' ? 'fahrenheit' : 'celsius';
+  const windUnit = state.unit === 'imperial' ? 'mph' : 'kmh';
+  const url = `${OM_BASE}?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,` +
+    `wind_speed_10m,wind_direction_10m,surface_pressure,cloud_cover` +
+    `&timezone=auto` +
+    `&wind_speed_unit=${windUnit}&temperature_unit=${tempUnit}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('api_error');
+  return r.json();
+}
+
+// ===== WEATHER UTILITIES =====
+function tempUnit() { return state.unit === 'imperial' ? '°F' : '°C'; }
+function windDisplay(spd) {
+  if (state.unit === 'imperial') return Math.round(spd) + ' mph';
+  return Math.round(spd) + ' km/h';
+}
+function visDisplay(m) {
+  if (!m && m !== 0) return 'N/A';
+  if (state.unit === 'imperial') return ((m)/1609.34).toFixed(1) + ' mi';
+  return (m/1000).toFixed(1) + ' km';
+}
+
+function isNightTime(tz) {
+  try {
+    const h = parseInt(new Intl.DateTimeFormat('en',{hour:'numeric',hour12:false,timeZone:tz}).format(new Date()));
+    return h < 6 || h >= 20;
+  } catch(e) { return false; }
+}
+
+function directionArrow(deg) {
+  if (deg == null) return '';
+  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+  return dirs[Math.round(deg/45)%8];
+}
+
+function formatUnixTime(ts, tz, fmt12) {
+  try {
+    return new Intl.DateTimeFormat('en',{
+      hour:'numeric', minute:'2-digit',
+      hour12: fmt12 === '12', timeZone: tz
+    }).format(new Date(ts*1000));
+  } catch(e) { return '--:--'; }
+}
+
+function getLocalTime(tz, fmt12) {
+  try {
+    return new Intl.DateTimeFormat('en',{
+      hour:'numeric', minute:'2-digit', second:'2-digit',
+      hour12: fmt12 === '12', timeZone: tz
+    }).format(new Date());
+  } catch(e) { return '--:--'; }
+}
+
+function getLocalDate(tz) {
+  try {
+    return new Intl.DateTimeFormat('en',{
+      weekday:'long', year:'numeric', month:'long', day:'numeric', timeZone: tz
+    }).format(new Date());
+  } catch(e) { return ''; }
+}
+
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts)/1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s/60) + 'm ago';
+  return Math.floor(s/3600) + 'h ago';
+}
+
+function uvLevel(uv) {
+  if (uv == null) return { label:'N/A', color:'var(--text3)' };
+  if (uv < 3) return { label:'Low', color:'var(--green)' };
+  if (uv < 6) return { label:'Moderate', color:'var(--yellow)' };
+  if (uv < 8) return { label:'High', color:'var(--orange)' };
+  return { label:'Very High', color:'var(--red)' };
+}
+
+// ===== DOM HELPERS =====
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function showToast(msg, type='inf') {
+  const tc = document.getElementById('toast-container');
+  const t = el('div', `toast ${type}`);
+  t.textContent = msg;
+  tc.appendChild(t);
+  requestAnimationFrame(() => { t.classList.add('show'); });
+  setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 300);
+  }, 3500);
+}
+
+// ===== LOCAL CLOCK MANAGEMENT =====
+function tickAnalogHands(id, tz) {
+  const now = new Date();
+  // get h/m/s in the target timezone
+  const parts = new Intl.DateTimeFormat('en', {
+    hour: 'numeric', minute: 'numeric', second: 'numeric',
+    hour12: false, timeZone: tz
+  }).formatToParts(now);
+  const p = {};
+  parts.forEach(({ type, value }) => { p[type] = parseInt(value, 10); });
+  const h = p.hour % 12, m = p.minute, s = p.second;
+  const hDeg = h * 30 + m * 0.5;
+  const mDeg = m * 6 + s * 0.1;
+  const sDeg = s * 6;
+  function setHand(el, deg) {
+    const r = (deg - 90) * Math.PI / 180;
+    const cx = 36, cy = 36;
+    const lens = { h: 18, m: 26, s: 28 };
+    // use the hand's id suffix to pick length
+    const len = el.id.startsWith('ch_') ? lens.h : el.id.startsWith('cm_') ? lens.m : lens.s;
+    el.setAttribute('x2', (cx + Math.cos(r) * len).toFixed(2));
+    el.setAttribute('y2', (cy + Math.sin(r) * len).toFixed(2));
+  }
+  const hEl = document.getElementById('ch_' + id);
+  const mEl = document.getElementById('cm_' + id);
+  const sEl = document.getElementById('cs_' + id);
+  if (hEl) setHand(hEl, hDeg);
+  if (mEl) setHand(mEl, mDeg);
+  if (sEl) setHand(sEl, sDeg);
+}
+
+function startClock(id, tz) {
+  if (state.clockIntervals[id]) clearInterval(state.clockIntervals[id]);
+  const update = () => {
+    const tel = document.getElementById('ct_' + id);
+    const del = document.getElementById('cd_' + id);
+    if (!tel) { clearInterval(state.clockIntervals[id]); return; }
+    tel.textContent = getLocalTime(tz, state.timeFormat);
+    if (del) del.textContent = getLocalDate(tz);
+    if (state.clockView[id] === 'analog') tickAnalogHands(id, tz);
+  };
+  update();
+  state.clockIntervals[id] = setInterval(update, 1000);
+}
+
+window.toggleClockView = function(code, tz, e) {
+  e.stopPropagation();
+  const isAnalog = state.clockView[code] === 'analog';
+  state.clockView[code] = isAnalog ? 'digital' : 'analog';
+  const digital = document.getElementById('ct_' + code);
+  const date    = document.getElementById('cd_' + code);
+  const analog  = document.getElementById('canalog_' + code);
+  const btn     = document.getElementById('ctoggle_' + code);
+  if (!digital || !analog || !btn) return;
+  if (state.clockView[code] === 'analog') {
+    digital.style.display = 'none';
+    if (date) date.style.display = 'none';
+    analog.classList.add('vis');
+    btn.textContent = '🔢 Digital';
+    tickAnalogHands(code, tz);
+  } else {
+    digital.style.display = '';
+    if (date) date.style.display = '';
+    analog.classList.remove('vis');
+    btn.textContent = '⏱ Analog';
+  }
+};
+
+function stopClock(id) {
+  if (state.clockIntervals[id]) {
+    clearInterval(state.clockIntervals[id]);
+    delete state.clockIntervals[id];
+  }
+}
+
+function tickAnalogModalHands(tz) {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en', {
+    hour: 'numeric', minute: 'numeric', second: 'numeric',
+    hour12: false, timeZone: tz
+  }).formatToParts(now);
+  const p = {};
+  parts.forEach(({ type, value }) => { p[type] = parseInt(value, 10); });
+  const h = p.hour % 12, m = p.minute, s = p.second;
+  function setHand(el, deg, len) {
+    const r = (deg - 90) * Math.PI / 180;
+    el.setAttribute('x2', (36 + Math.cos(r) * len).toFixed(2));
+    el.setAttribute('y2', (36 + Math.sin(r) * len).toFixed(2));
+  }
+  const hEl = document.getElementById('modal_ch');
+  const mEl = document.getElementById('modal_cm');
+  const sEl = document.getElementById('modal_cs');
+  if (hEl) setHand(hEl, h * 30 + m * 0.5, 18);
+  if (mEl) setHand(mEl, m * 6 + s * 0.1, 26);
+  if (sEl) setHand(sEl, s * 6, 28);
+}
+
+function startModalClock(tz) {
+  stopClock('modal');
+  // reset to digital view each time modal opens
+  state.clockView['modal'] = 'digital';
+  const update = () => {
+    const te = document.getElementById('modal_time');
+    const de = document.getElementById('modal_date');
+    if (!te) { stopClock('modal'); return; }
+    te.textContent = getLocalTime(tz, state.timeFormat);
+    if (de) de.textContent = getLocalDate(tz);
+    if (state.clockView['modal'] === 'analog') tickAnalogModalHands(tz);
+  };
+  update();
+  state.clockIntervals['modal'] = setInterval(update, 1000);
+}
+
+window.toggleModalClockView = function(tz, e) {
+  if (e) e.stopPropagation();
+  const isAnalog = state.clockView['modal'] === 'analog';
+  state.clockView['modal'] = isAnalog ? 'digital' : 'analog';
+  const digital = document.getElementById('modal_time');
+  const date    = document.getElementById('modal_date');
+  const analog  = document.getElementById('modal_analog');
+  const btn     = document.getElementById('modal-ctoggle');
+  if (!digital || !analog || !btn) return;
+  if (state.clockView['modal'] === 'analog') {
+    digital.style.display = 'none';
+    if (date) date.style.display = 'none';
+    analog.classList.add('vis');
+    btn.textContent = '🔢 Digital';
+    tickAnalogModalHands(tz);
+  } else {
+    digital.style.display = '';
+    if (date) date.style.display = '';
+    analog.classList.remove('vis');
+    btn.textContent = '⏱ Analog';
+  }
+};
+
+// ===== WEATHER TIPS =====
+const TIPS = {
+  sunny: [
+    { ico:'🕶️', text:'UV levels are high — wear sunglasses and apply SPF 30+ sunscreen before heading out.' },
+    { ico:'💧', text:'Stay hydrated. In sunny heat your body loses water faster — keep a bottle with you.' },
+    { ico:'🧢', text:'A wide-brim hat reduces heat stress significantly on long outdoor walks.' },
+    { ico:'⏰', text:'Plan outdoor activities for early morning or after 4 PM to avoid peak heat hours.' },
+    { ico:'🚗', text:'Car interiors can reach dangerous temperatures quickly — never leave pets or children inside.' },
+    { ico:'🌿', text:'Seek shade wherever possible. Even brief shaded breaks cut sun exposure in half.' },
+    { ico:'👕', text:'Light-coloured, loose-fitting clothing reflects sunlight and keeps you cooler.' },
+    { ico:'🏖️', text:'Perfect beach or picnic weather — just remember your sunscreen and plenty of water.' },
+  ],
+  cloudy: [
+    { ico:'🌤️', text:'Cloud cover filters UV rays but doesn\'t block them completely — sunscreen is still a good idea.' },
+    { ico:'🧥', text:'Temperatures can feel cooler than expected under cloud cover — bring a light layer.' },
+    { ico:'📸', text:'Overcast light is perfect for photography — soft, diffused, no harsh shadows.' },
+    { ico:'🚶', text:'Great conditions for a long walk or run without the heat of direct sunlight.' },
+    { ico:'🌂', text:'Cloud build-up can lead to afternoon showers — a compact umbrella won\'t hurt.' },
+    { ico:'🌡️', text:'Comfortable working conditions outdoors — less fatigue from heat or glare.' },
+    { ico:'🌻', text:'Ideal gardening weather — plants benefit from indirect light and cooler temps.' },
+  ],
+  rainy: [
+    { ico:'☂️', text:'Always carry a waterproof umbrella or rain jacket — even light rain makes roads slippery.' },
+    { ico:'🚗', text:'Increase following distance when driving in rain. Wet roads double braking distance.' },
+    { ico:'👟', text:'Waterproof footwear prevents slipping and keeps you comfortable all day.' },
+    { ico:'⚡', text:'Avoid open ground, tall trees, and water bodies during heavy rain or lightning.' },
+    { ico:'🏠', text:'Check roof gutters and drains around your property ahead of heavy downpours.' },
+    { ico:'📱', text:'Download your city\'s flood alert app for real-time warnings during prolonged rain.' },
+    { ico:'🌧️', text:'Keep a dry bag for electronics and important documents on rainy commutes.' },
+    { ico:'🧦', text:'Pack spare socks — wet feet are a surprisingly common cause of cold and blisters.' },
+  ],
+  snowy: [
+    { ico:'🧣', text:'Layer up: base layer, insulating mid-layer, windproof outer. Exposed skin loses heat fast.' },
+    { ico:'🚘', text:'Fit winter tyres and carry a snow scraper — clearing all windows is legally required in many countries.' },
+    { ico:'🧂', text:'Sprinkle salt or sand on your path early — ice forms before you see it.' },
+    { ico:'🥾', text:'Snow boots with grip soles dramatically reduce the risk of slipping on ice.' },
+    { ico:'🔋', text:'Cold weather drains phone and car batteries up to 40% faster — keep devices warm.' },
+    { ico:'☃️', text:'Fun outdoors but stay dry — wet clothing in freezing temperatures risks hypothermia.' },
+    { ico:'🏠', text:'Keep an emergency kit in your car: blanket, torch, snacks, and water.' },
+    { ico:'🌡️', text:'Frostbite can occur within 30 minutes in wind-chill conditions — cover all exposed skin.' },
+  ],
+  stormy: [
+    { ico:'⚡', text:'Stay indoors and away from windows during active thunderstorms.' },
+    { ico:'📵', text:'Avoid using wired electronics during lightning storms — surge protection is not foolproof.' },
+    { ico:'🚫', text:'Do not seek shelter under isolated trees or near water — both attract lightning.' },
+    { ico:'🕯️', text:'Keep a torch and power bank charged — power cuts are common during storms.' },
+    { ico:'📻', text:'Monitor emergency broadcasts on radio in case mobile networks go down.' },
+    { ico:'🚗', text:'If driving in a storm, pull over safely and wait it out — visibility can drop to near zero.' },
+    { ico:'🐾', text:'Pets are often stressed by storms — keep them indoors with familiar comfort objects.' },
+    { ico:'🏚️', text:'Secure loose outdoor furniture and objects before the storm arrives.' },
+  ],
+  night: [
+    { ico:'🌙', text:'Temperatures drop significantly after dark — bring an extra layer for evening outings.' },
+    { ico:'🔦', text:'Use a torch or keep your phone torch handy — poor visibility increases trip hazards at night.' },
+    { ico:'🚴', text:'If cycling at night, use front and rear lights and wear reflective clothing.' },
+    { ico:'💤', text:'Cool night air is ideal for deep sleep — consider keeping a window slightly open.' },
+    { ico:'🌟', text:'Clear night skies are perfect for stargazing — minimal light pollution gives the best views.' },
+    { ico:'🚶', text:'Stick to well-lit routes when walking at night and let someone know your route.' },
+    { ico:'🌡️', text:'Check the overnight forecast — morning temperatures can be significantly colder than evening.' },
+    { ico:'☕', text:'Night shifts? Keep warm drinks on hand — body temperature dips in the early hours.' },
+  ],
+};
+
+// Pick a deterministic-but-varied tip: rotate by (country code hash + hour)
+function pickTip(cls, code) {
+  const pool = TIPS[cls] || TIPS.cloudy;
+  const hash = [...code].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const hour = new Date().getHours();
+  return pool[(hash + Math.floor(hour / 3)) % pool.length];
+}
+
+// ===== CARD RENDERING =====
+function renderCardLoading() {
+  return `<div class="card-loading">
+    <div class="sk h-sm w-3q"></div>
+    <div class="sk h-xl w-f"></div>
+    <div class="sk h-md w-h"></div>
+    <div class="sk h-sm w-3q"></div>
+    <div class="sk h-sm w-h"></div>
+  </div>`;
+}
+
+function renderCardError(country, msg) {
+  return `<div class="card-err">
+    <p>${msg || 'Could not load weather data'}</p>
+    <button onclick="retryCard('${country.code}')">↺ Retry</button>
+  </div>`;
+}
+
+function renderCardWeather(country, data) {
+  const c = data.current || {};
+  const night = c.is_day === 0 || isNightTime(country.tz);
+  const wmo = wmoInfo(c.weather_code, night);
+  const ts = state.weatherCache[country.code]?.ts;
+
+  return `${wmo.cls}|||
+    <div class="card-header">
+      <div class="card-country">
+        <span class="card-flag">${country.flag}</span>
+        <div class="card-names">
+          <div class="card-cname">${country.name}</div>
+          <div class="card-capital">${country.capital}</div>
+        </div>
+      </div>
+      <span class="card-wicon">${wmo.icon}</span>
+    </div>
+    <div class="card-main">
+      <div class="card-temp">${Math.round(c.temperature_2m ?? 0)}<sup>${tempUnit()}</sup></div>
+      <div class="card-desc">
+        <div class="card-cond">${wmo.label}</div>
+        <div class="card-feels">Feels ${Math.round(c.apparent_temperature ?? 0)}°</div>
+      </div>
+    </div>
+    <div class="card-details">
+      <div class="card-det"><span class="di">💧</span>${c.relative_humidity_2m ?? 0}% humidity</div>
+      <div class="card-det"><span class="di">💨</span>${windDisplay(c.wind_speed_10m ?? 0)} ${directionArrow(c.wind_direction_10m)}</div>
+      <div class="card-det"><span class="di">👁️</span>${visDisplay(c.visibility)}</div>
+      <div class="card-det"><span class="di">📊</span>${Math.round(c.surface_pressure ?? 0)} hPa</div>
+      ${c.uv_index != null ? `<div class="card-det"><span class="di">🌞</span>UV ${c.uv_index?.toFixed(1)} <span style="color:${uvLevel(c.uv_index).color};font-size:.65rem">${uvLevel(c.uv_index).label}</span></div>` : ''}
+      ${c.precipitation_probability != null ? `<div class="card-det"><span class="di">🌧️</span>${c.precipitation_probability}% precip</div>` : ''}
+    </div>
+    <div class="card-time-block">
+      <div class="ctl-row">
+        <span class="ctl">🕐 Local Time</span>
+        <button class="clock-toggle" id="ctoggle_${country.code}" onclick="toggleClockView('${country.code}','${country.tz}',event)" title="Switch clock view">⏱ Analog</button>
+      </div>
+      <div class="ct" id="ct_${country.code}">--:--</div>
+      <div class="cd" id="cd_${country.code}"></div>
+      <svg class="analog-clock" id="canalog_${country.code}" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+        <circle class="face" cx="36" cy="36" r="34"/>
+        <line class="hand-h" id="ch_${country.code}" x1="36" y1="36" x2="36" y2="18"/>
+        <line class="hand-m" id="cm_${country.code}" x1="36" y1="36" x2="36" y2="10"/>
+        <line class="hand-s" id="cs_${country.code}" x1="36" y1="36" x2="36" y2="8"/>
+        <circle class="pivot" cx="36" cy="36" r="2.5"/>
+      </svg>
+    </div>
+    <div class="cupdated">Updated ${ts ? timeAgo(ts) : 'now'}</div>
+  `;
+}
+
+function renderCard(country) {
+  const card = el('div', 'weather-card');
+  card.dataset.code = country.code;
+  card.innerHTML = renderCardLoading();
+  card.addEventListener('click', () => openModal(country));
+
+  const cached = state.weatherCache[country.code];
+  if (cached) {
+    try {
+      const raw = renderCardWeather(country, cached.data);
+      const [cls, ...parts] = raw.split('|||');
+      card.className = 'weather-card ' + cls.trim();
+      card.innerHTML = parts.join('|||');
+      requestAnimationFrame(() => { startClock(country.code, country.tz); attachFavBtn(card, country); });
+    } catch(e) {
+      card.innerHTML = renderCardError(country);
+      attachFavBtn(card, country);
+    }
+    return card;
+  }
+
+  // Async load
+  fetchWeather(country).then(data => {
+    if (!data) return;
+    const cardEl = document.querySelector(`.weather-card[data-code="${country.code}"]`);
+    if (!cardEl) return;
+    const raw = renderCardWeather(country, data);
+    const [cls, ...parts] = raw.split('|||');
+    cardEl.className = 'weather-card loaded ' + cls.trim();
+    cardEl.innerHTML = parts.join('|||');
+    requestAnimationFrame(() => { startClock(country.code, country.tz); attachFavBtn(cardEl, country); });
+  }).catch(() => {
+    const cardEl = document.querySelector(`.weather-card[data-code="${country.code}"]`);
+    if (!cardEl) return;
+    const msg = 'Weather unavailable';
+    cardEl.innerHTML = `<div class="card-header">
+      <div class="card-country">
+        <span class="card-flag">${country.flag}</span>
+        <div class="card-names">
+          <div class="card-cname">${country.name}</div>
+          <div class="card-capital">${country.capital}</div>
+        </div>
+      </div>
+    </div>` + renderCardError(country, msg) + `
+    <div class="card-time-block">
+      <div class="ctl-row">
+        <span class="ctl">🕐 Local Time</span>
+        <button class="clock-toggle" id="ctoggle_${country.code}" onclick="toggleClockView('${country.code}','${country.tz}',event)" title="Switch clock view">⏱ Analog</button>
+      </div>
+      <div class="ct" id="ct_${country.code}">--:--</div>
+      <div class="cd" id="cd_${country.code}"></div>
+      <svg class="analog-clock" id="canalog_${country.code}" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+        <circle class="face" cx="36" cy="36" r="34"/>
+        <line class="hand-h" id="ch_${country.code}" x1="36" y1="36" x2="36" y2="18"/>
+        <line class="hand-m" id="cm_${country.code}" x1="36" y1="36" x2="36" y2="10"/>
+        <line class="hand-s" id="cs_${country.code}" x1="36" y1="36" x2="36" y2="8"/>
+        <circle class="pivot" cx="36" cy="36" r="2.5"/>
+      </svg>
+    </div>`;
+    requestAnimationFrame(() => { startClock(country.code, country.tz); attachFavBtn(cardEl, country); });
+  });
+
+  return card;
+}
+
+window.retryCard = function(code) {
+  const country = COUNTRIES.find(c => c.code === code);
+  if (!country) return;
+  delete state.weatherCache[code];
+  const cardEl = document.querySelector(`.weather-card[data-code="${code}"]`);
+  if (cardEl) {
+    cardEl.className = 'weather-card';
+    cardEl.innerHTML = renderCardLoading();
+    fetchWeather(country).then(data => {
+      if (!data) return;
+      const raw = renderCardWeather(country, data);
+      const [cls, ...parts] = raw.split('|||');
+      cardEl.className = 'weather-card ' + cls.trim();
+      cardEl.innerHTML = parts.join('|||');
+      requestAnimationFrame(() => { startClock(country.code, country.tz); attachFavBtn(cardEl, country); });
+    }).catch(() => {
+      cardEl.innerHTML = `<div class="card-header"><div class="card-country">
+        <span class="card-flag">${country.flag}</span>
+        <div class="card-names"><div class="card-cname">${country.name}</div>
+        <div class="card-capital">${country.capital}</div></div></div></div>` +
+        renderCardError(country);
+      attachFavBtn(cardEl, country);
+    });
+  }
+};
+
+// ===== MODAL =====
+// Focus trap helper
+function trapFocus(el) {
+  const focusable = el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+  const first = focusable[0];
+  const last  = focusable[focusable.length - 1];
+  el._trapHandler = function(e) {
+    if (e.key !== 'Tab') return;
+    if (e.shiftKey) {
+      if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+      if (document.activeElement === last)  { e.preventDefault(); first.focus(); }
+    }
+  };
+  el.addEventListener('keydown', el._trapHandler);
+  if (first) first.focus();
+}
+function releaseFocus(el) {
+  if (el._trapHandler) { el.removeEventListener('keydown', el._trapHandler); delete el._trapHandler; }
+}
+
+async function openModal(country) {
+  state.modalCountry = country;
+  const overlay = document.getElementById('modal-overlay');
+  const modal = document.getElementById('modal');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  modal.innerHTML = `<div class="mhdr">
+    <div class="mcountry">
+      <span class="mflag">${country.flag}</span>
+      <div class="mnames"><h2>${country.name}</h2><p>${country.capital} · ${country.region}</p></div>
+    </div>
+    <button class="mclose" onclick="closeModal()">✕</button>
+  </div>
+  <div class="mbody">
+    <div class="card-loading">
+      <div class="sk h-xl w-f"></div><div class="sk h-lg w-3q"></div>
+      <div class="sk h-md w-h"></div><div class="sk h-md w-f"></div>
+    </div>
+  </div>`;
+
+  let data;
+  try {
+    data = await fetchWeather(country);
+  } catch(e) {
+    document.querySelector('#modal .mbody').innerHTML = `
+      <div class="card-err" style="margin-bottom:16px">
+        <p>Could not load weather data. Check your internet connection.</p>
+        <button onclick="retryModal()">↺ Retry</button>
+      </div>
+      <div class="mtimebox">
+        <div class="tlabel">🕐 Local Time in ${country.capital}</div>
+        <div class="tbig" id="modal_time">--:--</div>
+        <div class="dstr" id="modal_date"></div>
+      </div>`;
+    startModalClock(country.tz);
+    requestAnimationFrame(() => trapFocus(document.getElementById('modal')));
+    return;
+  }
+
+  renderModalContent(country, data);
+}
+
+function renderModalContent(country, data) {
+  const modal = document.getElementById('modal');
+  const c  = data.current || {};
+  const dy = data.daily   || {};
+  const hr = data.hourly  || {};
+
+  const night  = c.is_day === 0 || isNightTime(country.tz);
+  const wmo    = wmoInfo(c.weather_code, night);
+
+  // ── today's daily values (index 0) ──
+  const tempMax  = dy.temperature_2m_max  ? Math.round(dy.temperature_2m_max[0])  : '--';
+  const tempMin  = dy.temperature_2m_min  ? Math.round(dy.temperature_2m_min[0])  : '--';
+  const uvMax    = dy.uv_index_max        ? dy.uv_index_max[0]?.toFixed(1)        : null;
+  const sunrise  = dy.sunrise             ? dy.sunrise[0]                         : null;
+  const sunset   = dy.sunset              ? dy.sunset[0]                          : null;
+  const precProb = dy.precipitation_probability_max ? dy.precipitation_probability_max[0] : null;
+  const uv = uvLevel(uvMax ? parseFloat(uvMax) : null);
+
+  function fmtISO(iso) {
+    if (!iso) return 'N/A';
+    try { return new Intl.DateTimeFormat('en',{ hour:'numeric', minute:'2-digit', hour12: state.timeFormat==='12', timeZone: country.tz }).format(new Date(iso)); }
+    catch(e) { return 'N/A'; }
+  }
+
+  // ── hourly panel: next 24 steps ──
+  // Build the current local hour string in the capital's timezone so the
+  // slice starts at the correct hour regardless of the viewer's UTC offset.
+  let hourlyHtml = '<p style="color:var(--text3);font-size:.82rem">No hourly data.</p>';
+  if (hr.time && hr.time.length) {
+    // Format current moment as "YYYY-MM-DDTHH" in the capital's local tz
+    const nowLocalHour = (() => {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-CA', {
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', hour12: false, timeZone: country.tz
+        });
+        const parts = fmt.formatToParts(new Date());
+        const p = {};
+        parts.forEach(({ type, value }) => { p[type] = value; });
+        // hour12:false gives "24" at midnight in some locales — normalise to "00"
+        const hh = p.hour === '24' ? '00' : p.hour;
+        return `${p.year}-${p.month}-${p.day}T${hh}`;
+      } catch(e) {
+        return new Date().toISOString().slice(0, 13); // fallback
+      }
+    })();
+    let si = hr.time.findIndex(t => t.slice(0, 13) >= nowLocalHour);
+    if (si < 0) si = 0;
+    hourlyHtml = `<div class="fcscroll">` +
+      hr.time.slice(si, si + 24).map((t, i) => {
+        const idx = si + i;
+        const info = wmoInfo(hr.weather_code?.[idx] ?? 0, false);
+        const temp = hr.temperature_2m ? Math.round(hr.temperature_2m[idx]) : '--';
+        const prob = hr.precipitation_probability?.[idx];
+        const lbl  = new Intl.DateTimeFormat('en',{ hour:'numeric', minute:'2-digit', hour12: state.timeFormat==='12', timeZone: country.tz }).format(new Date(t));
+        return `<div class="fci">
+          <div class="fctime">${lbl}</div>
+          <div class="fcico">${info.icon}</div>
+          <div class="fctemp">${temp}°</div>
+          <div class="fcdesc">${prob != null ? '🌧 '+prob+'%' : info.label}</div>
+        </div>`;
+      }).join('') + `</div>`;
+  }
+
+  // ── 7-day panel ──
+  let weekHtml = '<p style="color:var(--text3);font-size:.82rem">No weekly data.</p>';
+  if (dy.time && dy.time.length) {
+    // global min/max for relative bar width
+    const allMax = dy.temperature_2m_max || [];
+    const allMin = dy.temperature_2m_min || [];
+    const globalHi = Math.max(...allMax);
+    const globalLo = Math.min(...allMin);
+    const range    = globalHi - globalLo || 1;
+
+    const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    weekHtml = dy.time.map((dateStr, i) => {
+      const d    = new Date(dateStr + 'T12:00:00');
+      const dow  = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY_NAMES[d.getDay()];
+      const hi   = allMax[i] != null ? Math.round(allMax[i]) : '--';
+      const lo   = allMin[i] != null ? Math.round(allMin[i]) : '--';
+      const info = wmoInfo(dy.weather_code?.[i] ?? 0, false);
+      const pop  = dy.precipitation_probability_max?.[i];
+      const prec = dy.precipitation_sum?.[i];
+      const wind = dy.wind_speed_10m_max?.[i];
+      const barW = allMax[i] != null ? Math.round(((allMax[i] - globalLo) / range) * 100) : 50;
+      const windStr = wind != null ? windDisplay(wind) : '';
+      const precipStr = prec != null && prec > 0
+        ? `<span style="color:var(--accent2)">${prec.toFixed(1)} ${state.unit==='imperial'?'in':'mm'}</span>`
+        : '';
+      return `<div class="week-row">
+        <div>
+          <div class="week-day">${dow}</div>
+          <div class="week-cond"><span class="wico">${info.icon}</span>${info.label}</div>
+        </div>
+        <div class="week-pop">${pop != null ? '🌧 '+pop+'%' : precipStr}</div>
+        <div class="week-pop" style="color:var(--text3)">${windStr}</div>
+        <div class="week-bar-wrap">
+          <div class="week-lo">${lo}°</div>
+          <div class="week-bar" style="width:${barW}%"></div>
+          <div class="week-hi">${hi}°</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const favNow = isFav(country.code);
+  modal.innerHTML = `<div class="mhdr">
+    <div class="mcountry">
+      <span class="mflag">${country.flag}</span>
+      <div class="mnames"><h2>${country.name}</h2><p>${country.capital} · ${country.region}</p></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <button id="modal-fav-btn"
+        onclick="toggleModalFav('${country.code}')"
+        title="${favNow ? 'Remove from favourites' : 'Add to favourites'}"
+        style="width:36px;height:36px;border-radius:50%;border:1px solid ${favNow ? 'rgba(239,68,68,.45)' : 'var(--border)'};background:${favNow ? 'rgba(239,68,68,.15)' : 'var(--bg2)'};font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,border-color .2s,transform .2s"
+        onmouseover="this.style.transform='scale(1.12)'" onmouseout="this.style.transform='scale(1)'">
+        ${favNow ? '❤️' : '🤍'}
+      </button>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+  </div>
+  <div class="mbody">
+    <div class="modal-main">
+      <div class="mtempblock">
+        <div class="tbig">${Math.round(c.temperature_2m ?? 0)}<sup>${tempUnit()}</sup></div>
+        <div class="hilo">↑${tempMax}° ↓${tempMin}° &nbsp;·&nbsp; Feels like ${Math.round(c.apparent_temperature ?? 0)}°</div>
+      </div>
+      <div class="mcond">
+        <div class="cicon">${wmo.icon}</div>
+        <div class="cname">${wmo.label}</div>
+        <div class="cfeels">Humidity ${c.relative_humidity_2m ?? 0}%</div>
+      </div>
+    </div>
+
+    <!-- FORECAST TABS -->
+    <div class="fc-tabs">
+      <button class="fc-tab active" onclick="switchFcTab(this,'fc-today')">Today</button>
+      <button class="fc-tab" onclick="switchFcTab(this,'fc-hourly')">Hourly</button>
+      <button class="fc-tab" onclick="switchFcTab(this,'fc-week')">7-Day</button>
+    </div>
+
+    <!-- TODAY panel -->
+    <div class="fc-panel active" id="fc-today">
+      <div class="mgrid">
+        <div class="mstat"><div class="slabel">💧 Humidity</div><div class="sval">${c.relative_humidity_2m ?? 0}<span class="sunit">%</span></div></div>
+        <div class="mstat"><div class="slabel">💨 Wind</div><div class="sval">${windDisplay(c.wind_speed_10m ?? 0)} <span class="sunit">${directionArrow(c.wind_direction_10m)}</span></div></div>
+        <div class="mstat"><div class="slabel">👁️ Visibility</div><div class="sval">${visDisplay(c.visibility)}</div></div>
+        <div class="mstat"><div class="slabel">📊 Pressure</div><div class="sval">${Math.round(c.surface_pressure ?? 0)}<span class="sunit">hPa</span></div></div>
+        <div class="mstat"><div class="slabel">☁️ Cloud Cover</div><div class="sval">${c.cloud_cover ?? 0}<span class="sunit">%</span></div></div>
+        <div class="mstat"><div class="slabel">🌧️ Precip. Chance</div><div class="sval">${precProb != null ? precProb : '--'}<span class="sunit">%</span></div></div>
+        <div class="mstat"><div class="slabel">🌞 UV Index</div>
+          <div class="sval" style="color:${uv.color}">${uvMax ?? 'N/A'} <span class="sunit" style="color:${uv.color}">${uv.label}</span></div>
+        </div>
+        <div class="mstat"><div class="slabel">🌡️ Feels Like</div><div class="sval">${Math.round(c.apparent_temperature ?? 0)}<span class="sunit">${tempUnit()}</span></div></div>
+      </div>
+      <div class="msun">
+        <div class="sitem"><div class="sico">🌅</div><div class="slbl">Sunrise</div><div class="stim">${fmtISO(sunrise)}</div></div>
+        <div class="sitem"><div class="sico">🌇</div><div class="slbl">Sunset</div><div class="stim">${fmtISO(sunset)}</div></div>
+      </div>
+      <div class="mtimebox">
+        <div class="tlabel-row">
+          <span class="tlabel">🕐 Local Time in ${country.capital}</span>
+          <button class="clock-toggle" id="modal-ctoggle" onclick="toggleModalClockView('${country.tz}',event)" title="Switch clock view">⏱ Analog</button>
+        </div>
+        <div class="tbig" id="modal_time">--:--</div>
+        <div class="dstr" id="modal_date"></div>
+        <svg class="analog-clock" id="modal_analog" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+          <circle class="face" cx="36" cy="36" r="34"/>
+          <line class="hand-h" id="modal_ch" x1="36" y1="36" x2="36" y2="18"/>
+          <line class="hand-m" id="modal_cm" x1="36" y1="36" x2="36" y2="10"/>
+          <line class="hand-s" id="modal_cs" x1="36" y1="36" x2="36" y2="8"/>
+          <circle class="pivot" cx="36" cy="36" r="2.5"/>
+        </svg>
+      </div>
+      <div class="modal-tips">
+        <div class="mtip-title">💡 Weather Tips for ${country.capital}</div>
+        <div class="mtip-list">
+          ${(() => {
+            const pool = TIPS[wmo.cls] || TIPS.cloudy;
+            const hash = [...country.code].reduce((a,c) => a + c.charCodeAt(0), 0);
+            const start = (hash + Math.floor(new Date().getHours() / 3)) % pool.length;
+            return [pool[start % pool.length], pool[(start+1) % pool.length], pool[(start+2) % pool.length]]
+              .map(t => `<div class="mtip-item"><span class="mtico">${t.ico}</span><span>${t.text}</span></div>`)
+              .join('');
+          })()}
+        </div>
+      </div>
+    </div>
+
+    <!-- HOURLY panel -->
+    <div class="fc-panel" id="fc-hourly">
+      <div class="mfctitle">Next 24 hours</div>
+      ${hourlyHtml}
+    </div>
+
+    <!-- 7-DAY panel -->
+    <div class="fc-panel" id="fc-week">
+      <div class="mfctitle">7-Day Forecast</div>
+      ${weekHtml}
+    </div>
+
+    <div class="mprov">Data: Open-Meteo (open-meteo.com) · No API key required · Coordinates: ${country.lat.toFixed(2)}, ${country.lon.toFixed(2)}</div>
+  </div>`;
+
+  startModalClock(country.tz);
+  requestAnimationFrame(() => trapFocus(document.getElementById('modal')));
+}
+
+window.toggleModalFav = function(code) {
+  // reuse the existing toggleFavourite logic (it updates card buttons + favourites section)
+  toggleFavourite(code, { stopPropagation: () => {} });
+  // then update the modal heart button to match
+  const btn = document.getElementById('modal-fav-btn');
+  if (!btn) return;
+  const saved = isFav(code);
+  btn.textContent = saved ? '❤️' : '🤍';
+  btn.title = saved ? 'Remove from favourites' : 'Add to favourites';
+  btn.style.background = saved ? 'rgba(239,68,68,.15)' : 'var(--bg2)';
+  btn.style.borderColor = saved ? 'rgba(239,68,68,.45)' : 'var(--border)';
+};
+
+window.switchFcTab = function(btn, panelId) {
+  btn.closest('.mbody').querySelectorAll('.fc-tab').forEach(t => t.classList.remove('active'));
+  btn.closest('.mbody').querySelectorAll('.fc-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+};
+
+window.retryModal = function() {
+  if (state.modalCountry) {
+    delete state.weatherCache[state.modalCountry.code];
+    delete state.forecastCache[state.modalCountry.code];
+    openModal(state.modalCountry);
+  }
+};
+
+window.closeModal = function() {
+  const overlay = document.getElementById('modal-overlay');
+  const modal   = document.getElementById('modal');
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+  releaseFocus(modal);
+  stopClock('modal');
+  state.modalCountry = null;
+};
+
+// ===== SEARCH =====
+function getFilteredCountries() {
+  let list = COUNTRIES;
+  if (state.filter !== 'all') {
+    list = list.filter(c => c.region === state.filter);
+  }
+  if (state.searchQuery) {
+    const q = state.searchQuery.toLowerCase();
+    list = list.filter(c =>
+      c.name.toLowerCase().includes(q) ||
+      c.capital.toLowerCase().includes(q) ||
+      c.code.toLowerCase().includes(q)
+    );
+  }
+  return list;
+}
+
+function renderSearchDropdown(q, targetId) {
+  const drop = document.getElementById(targetId);
+  if (!drop) return;
+  if (!q) { drop.classList.remove('open'); return; }
+  const results = COUNTRIES.filter(c =>
+    c.name.toLowerCase().includes(q.toLowerCase()) ||
+    c.capital.toLowerCase().includes(q.toLowerCase())
+  ).slice(0, 8);
+
+  if (!results.length) {
+    drop.innerHTML = `<div class="si-nores">No results for "${q}"</div>`;
+  } else {
+    drop.innerHTML = results.map(c => `
+      <div class="si-item" onclick="selectCountry('${c.code}')">
+        <span class="sflag">${c.flag}</span>
+        <div class="sinfo"><strong>${c.name}</strong><span>${c.capital}</span></div>
+      </div>`).join('');
+  }
+  drop.classList.add('open');
+}
+
+window.selectCountry = function(code) {
+  const country = COUNTRIES.find(c => c.code === code);
+  if (!country) return;
+  document.querySelectorAll('.sdrop').forEach(d => d.classList.remove('open'));
+  document.getElementById('nav-search-input').value = '';
+  document.getElementById('hero-search-input').value = '';
+  state.searchQuery = '';
+  openModal(country);
+};
+
+// ===== CARDS GRID =====
+function renderAllSection() {
+  const grid = document.getElementById('all-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const filtered = getFilteredCountries();
+  const list = filtered.slice(0, state.displayCount);
+  list.forEach(c => grid.appendChild(renderCard(c)));
+
+  // Search result count label
+  const lbl = document.getElementById('search-result-label');
+  if (lbl) {
+    if (state.searchQuery) {
+      lbl.textContent = `${filtered.length} result${filtered.length !== 1 ? 's' : ''} for "${state.searchQuery}"`;
+      lbl.style.opacity = '1';
+    } else if (state.filter !== 'all') {
+      lbl.textContent = `${filtered.length} countr${filtered.length !== 1 ? 'ies' : 'y'} in ${state.filter}`;
+      lbl.style.opacity = '1';
+    } else {
+      lbl.textContent = '';
+      lbl.style.opacity = '0';
+    }
+  }
+
+  const lmbtn = document.getElementById('lmbtn');
+  if (lmbtn) {
+    const total = filtered.length;
+    lmbtn.textContent = `Load More (${Math.min(state.displayCount, total)} / ${total})`;
+    lmbtn.style.display = state.displayCount >= total ? 'none' : 'inline-block';
+  }
+}
+
+function refreshAllCards() {
+  if (state.refreshing) return;
+  state.refreshing = true;
+  const btn = document.getElementById('refresh-btn');
+  if (btn) { btn.querySelector('.ri').classList.add('spin'); }
+
+  // Bust cache for visible cards
+  document.querySelectorAll('.weather-card[data-code],.feat-card[data-code]').forEach(card => {
+    const code = card.dataset.code;
+    delete state.weatherCache[code];
+  });
+
+  // Re-render
+  renderFeaturedSection();
+  renderFavouritesSection();
+  renderAllSection();
+
+  setTimeout(() => {
+    state.refreshing = false;
+    if (btn) btn.querySelector('.ri').classList.remove('spin');
+    showToast('Weather data refreshed', 'ok');
+  }, 1500);
+}
+
+// ===== FEATURED CAPITALS =====
+const FEATURED_CODES = ['GB','FR','JP','EG','AE','AU','SG','US','CN','RU','BR','IN','DE','ZA','MX'];
+
+function renderFeaturedSection() {
+  const grid = document.getElementById('featured-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  FEATURED_CODES.forEach(code => {
+    const country = COUNTRIES.find(c => c.code === code);
+    if (!country) return;
+    grid.appendChild(renderFeatCard(country));
+  });
+}
+
+function renderFeatCard(country) {
+  const card = document.createElement('div');
+  card.className = 'feat-card';
+  card.dataset.code = country.code;
+  card.innerHTML = `<div class="feat-topbar">
+      <span class="feat-badge">Featured</span>
+    </div>
+    <div class="feat-header">
+      <span class="feat-flag">${country.flag}</span>
+      <div class="feat-names">
+        <div class="feat-country">${country.name}</div>
+        <div class="feat-capital">${country.capital}</div>
+      </div>
+    </div>
+    <div class="feat-loading">
+      <div class="sk h-lg w-f"></div>
+      <div class="sk h-sm w-3q" style="margin-top:6px"></div>
+    </div>`;
+  card.addEventListener('click', () => openModal(country));
+
+  const cached = state.weatherCache[country.code];
+  if (cached) {
+    populateFeatCard(card, country, cached.data);
+  } else {
+    fetchWeather(country).then(data => {
+      const el = document.querySelector(`.feat-card[data-code="${country.code}"]`);
+      if (el) populateFeatCard(el, country, data);
+    }).catch(() => {
+      const el = document.querySelector(`.feat-card[data-code="${country.code}"]`);
+      if (el) el.querySelector('.feat-loading').innerHTML =
+        `<div class="feat-err"><span>Unavailable</span><br><button onclick="retryFeatCard('${country.code}')">↺ Retry</button></div>`;
+    });
+  }
+  return card;
+}
+
+function populateFeatCard(card, country, data) {
+  const c = data.current || {};
+  const dy = data.daily  || {};
+  const night = c.is_day === 0 || isNightTime(country.tz);
+  const wmo = wmoInfo(c.weather_code, night);
+
+  // condition class
+  const condCls = wmo.cls || '';
+  card.className = 'feat-card loaded ' + condCls;
+  card.dataset.code = country.code;
+
+  const tempMax = dy.temperature_2m_max ? Math.round(dy.temperature_2m_max[0]) : '--';
+  const tempMin = dy.temperature_2m_min ? Math.round(dy.temperature_2m_min[0]) : '--';
+
+  card.innerHTML = `<div class="feat-topbar">
+      <span class="feat-badge">Featured</span>
+    </div>
+    <div class="feat-header">
+      <span class="feat-flag">${country.flag}</span>
+      <div class="feat-names">
+        <div class="feat-country">${country.name}</div>
+        <div class="feat-capital">${country.capital}</div>
+      </div>
+    </div>
+    <div class="feat-main">
+      <div class="feat-temp">${Math.round(c.temperature_2m ?? 0)}<sup>${tempUnit()}</sup></div>
+      <div class="feat-right">
+        <div class="feat-icon">${wmo.icon}</div>
+        <div class="feat-cond">${wmo.label}</div>
+      </div>
+    </div>
+    <div class="feat-meta">
+      <span>↑${tempMax}° ↓${tempMin}°</span>
+      <span>💧${c.relative_humidity_2m ?? 0}%</span>
+      <span>💨${windDisplay(c.wind_speed_10m ?? 0)}</span>
+      ${c.precipitation_probability != null ? `<span>🌧️${c.precipitation_probability}%</span>` : ''}
+    </div>
+    <div class="feat-time-block">
+      <div class="ctl-row">
+        <span class="ctl">🕐 Local Time</span>
+        <button class="clock-toggle" id="fctoggle_${country.code}" onclick="toggleFeatClockView('${country.code}','${country.tz}',event)" title="Switch clock view">⏱ Analog</button>
+      </div>
+      <div class="ct" id="fct_${country.code}">--:--</div>
+      <svg class="analog-clock" id="fcanalog_${country.code}" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+        <circle class="face" cx="36" cy="36" r="34"/>
+        <line class="hand-h" id="fch_${country.code}" x1="36" y1="36" x2="36" y2="18"/>
+        <line class="hand-m" id="fcm_${country.code}" x1="36" y1="36" x2="36" y2="10"/>
+        <line class="hand-s" id="fcs_${country.code}" x1="36" y1="36" x2="36" y2="8"/>
+        <circle class="pivot" cx="36" cy="36" r="2.5"/>
+      </svg>
+    </div>`;
+
+  // re-attach click after innerHTML replacement
+  card.onclick = () => openModal(country);
+  requestAnimationFrame(() => {
+    startFeatClock(country.code, country.tz);
+    attachFavBtn(card, country);
+  });
+}
+
+function startFeatClock(code, tz) {
+  // reuse the generic clock keyed as 'f_<code>' so it doesn't conflict with main grid
+  const id = 'f_' + code;
+  if (state.clockIntervals[id]) clearInterval(state.clockIntervals[id]);
+  const update = () => {
+    const el = document.getElementById('fct_' + code);
+    if (!el) { clearInterval(state.clockIntervals[id]); delete state.clockIntervals[id]; return; }
+    el.textContent = getLocalTime(tz, state.timeFormat);
+    if (state.clockView['f_' + code] === 'analog') tickAnalogFeatHands(code, tz);
+  };
+  update();
+  state.clockIntervals[id] = setInterval(update, 1000);
+}
+
+function tickAnalogFeatHands(code, tz) {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en', {
+    hour: 'numeric', minute: 'numeric', second: 'numeric',
+    hour12: false, timeZone: tz
+  }).formatToParts(now);
+  const p = {};
+  parts.forEach(({ type, value }) => { p[type] = parseInt(value, 10); });
+  const h = p.hour % 12, m = p.minute, s = p.second;
+  const hDeg = h * 30 + m * 0.5;
+  const mDeg = m * 6 + s * 0.1;
+  const sDeg = s * 6;
+  function setHand(el, deg, len) {
+    const r = (deg - 90) * Math.PI / 180;
+    el.setAttribute('x2', (36 + Math.cos(r) * len).toFixed(2));
+    el.setAttribute('y2', (36 + Math.sin(r) * len).toFixed(2));
+  }
+  const hEl = document.getElementById('fch_' + code);
+  const mEl = document.getElementById('fcm_' + code);
+  const sEl = document.getElementById('fcs_' + code);
+  if (hEl) setHand(hEl, hDeg, 18);
+  if (mEl) setHand(mEl, mDeg, 26);
+  if (sEl) setHand(sEl, sDeg, 28);
+}
+
+window.toggleFeatClockView = function(code, tz, e) {
+  e.stopPropagation();
+  const key = 'f_' + code;
+  const isAnalog = state.clockView[key] === 'analog';
+  state.clockView[key] = isAnalog ? 'digital' : 'analog';
+  const digital = document.getElementById('fct_' + code);
+  const analog  = document.getElementById('fcanalog_' + code);
+  const btn     = document.getElementById('fctoggle_' + code);
+  if (!digital || !analog || !btn) return;
+  if (state.clockView[key] === 'analog') {
+    digital.style.display = 'none';
+    analog.classList.add('vis');
+    btn.textContent = '🔢 Digital';
+    tickAnalogFeatHands(code, tz);
+  } else {
+    digital.style.display = '';
+    analog.classList.remove('vis');
+    btn.textContent = '⏱ Analog';
+  }
+};
+
+window.retryFeatCard = function(code) {
+  const country = COUNTRIES.find(c => c.code === code);
+  if (!country) return;
+  delete state.weatherCache[code];
+  const card = document.querySelector(`.feat-card[data-code="${code}"]`);
+  if (!card) return;
+  card.querySelector('.feat-loading,.feat-err')?.replaceWith(Object.assign(document.createElement('div'), { className: 'feat-loading', innerHTML: '<div class="sk h-lg w-f"></div>' }));
+  fetchWeather(country).then(data => {
+    const el = document.querySelector(`.feat-card[data-code="${code}"]`);
+    if (el) populateFeatCard(el, country, data);
+  }).catch(() => {
+    const el = document.querySelector(`.feat-card[data-code="${code}"]`);
+    if (el) el.querySelector('.feat-loading')?.replaceWith(Object.assign(document.createElement('div'), { className: 'feat-err', innerHTML: `Unavailable<br><button onclick="retryFeatCard('${code}')">↺ Retry</button>` }));
+  });
+};
+
+// ===== MY LOCATION =====
+window.requestMyLocation = function() {
+  if (!navigator.geolocation) {
+    showToast('Geolocation not supported', 'err'); return;
+  }
+  showToast('Getting your location…', 'inf');
+  navigator.geolocation.getCurrentPosition(pos => {
+    fetchByCoords(pos.coords.latitude, pos.coords.longitude).then(data => {
+      state.myLocationWeather = data;
+      renderMyLocation(data, pos.coords);
+    }).catch(() => showToast('Could not get weather for your location', 'err'));
+  }, () => showToast('Location access denied', 'err'));
+};
+
+function renderMyLocation(data, coords) {
+  const card = document.getElementById('myloc-card');
+  card.classList.add('vis');
+  const c = data.current || {};
+  const wmo = wmoInfo(c.weather_code, false);
+  card.innerHTML = `<button class="cloc" onclick="this.closest('#myloc-card').classList.remove('vis')">✕</button>
+    <h3>📍 Your Location — ${coords.latitude.toFixed(3)}, ${coords.longitude.toFixed(3)}</h3>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <span style="font-size:2.5rem">${wmo.icon}</span>
+      <div>
+        <div style="font-size:2rem;font-weight:300;letter-spacing:-1px">${Math.round(c.temperature_2m??0)}<sup style="font-size:.9rem">${tempUnit()}</sup></div>
+        <div style="font-size:.85rem;color:var(--text2)">${wmo.label} · Feels ${Math.round(c.apparent_temperature??0)}°</div>
+      </div>
+      <div style="font-size:.8rem;color:var(--text2)">
+        💧 ${c.relative_humidity_2m??0}% &nbsp; 💨 ${windDisplay(c.wind_speed_10m??0)}
+      </div>
+    </div>`;
+}
+
+// ===== UNIT / THEME / TIME FORMAT TOGGLE =====
+function setUnit(u) {
+  state.unit = u;
+  localStorage.setItem('ww_unit', u);
+  // Bust weather cache (units changed)
+  state.weatherCache = {};
+  state.forecastCache = {};
+  document.querySelectorAll('.btn-ic[data-unit]').forEach(b => {
+    b.classList.toggle('on', b.dataset.unit === u);
+  });
+  renderFeaturedSection();
+  renderFavouritesSection();
+  renderAllSection();
+}
+
+function setTimeFormat(f) {
+  state.timeFormat = f;
+  localStorage.setItem('ww_timefmt', f);
+  document.querySelectorAll('.btn-ic[data-tfmt]').forEach(b => {
+    b.classList.toggle('on', b.dataset.tfmt === f);
+  });
+  // Clocks update on their own interval — just reflect preference label
+}
+
+function setTheme(t) {
+  state.theme = t;
+  localStorage.setItem('ww_theme', t);
+  document.documentElement.setAttribute('data-theme', t);
+  // toggle appearance is fully CSS-driven via data-theme on <html>
+}
+
+function toggleTheme() {
+  setTheme(state.theme === 'dark' ? 'light' : 'dark');
+}
+
+// ===== FILTER =====
+function setFilter(f) {
+  state.filter = f;
+  state.displayCount = 24;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.toggle('on', b.dataset.filter === f));
+  renderAllSection();
+}
+
+// ===== FAVOURITES =====
+function isFav(code) { return state.favourites.includes(code); }
+
+function saveFavourites() {
+  localStorage.setItem('ww_favourites', JSON.stringify(state.favourites));
+}
+
+window.toggleFavourite = function(code, e) {
+  e.stopPropagation(); // don't open modal
+  const idx = state.favourites.indexOf(code);
+  if (idx === -1) {
+    state.favourites.push(code);
+    showToast('Added to favourites ⭐', 'ok');
+  } else {
+    state.favourites.splice(idx, 1);
+    showToast('Removed from favourites', 'inf');
+  }
+  saveFavourites();
+  // Update all fav-btn instances for this code
+  document.querySelectorAll(`.fav-btn[data-fav="${code}"]`).forEach(btn => {
+    btn.classList.toggle('saved', isFav(code));
+    btn.title = isFav(code) ? 'Remove from favourites' : 'Save to favourites';
+    btn.textContent = isFav(code) ? '❤️' : '🤍';
+    btn.classList.add('pop');
+    btn.addEventListener('animationend', () => btn.classList.remove('pop'), { once: true });
+  });
+  renderFavouritesSection();
+};
+
+function attachFavBtn(cardEl, country) {
+  // Remove any existing btn first (re-render safety)
+  cardEl.querySelectorAll('.fav-btn').forEach(b => b.remove());
+  const btn = document.createElement('button');
+  btn.className = 'fav-btn' + (isFav(country.code) ? ' saved' : '');
+  btn.dataset.fav = country.code;
+  btn.title = isFav(country.code) ? 'Remove from favourites' : 'Save to favourites';
+  btn.textContent = isFav(country.code) ? '❤️' : '🤍';
+  btn.onclick = (e) => toggleFavourite(country.code, e);
+  // Featured cards have a .feat-topbar — place the btn there (inline flow, no overlap)
+  const topbar = cardEl.querySelector('.feat-topbar');
+  if (topbar) {
+    topbar.appendChild(btn);
+  } else {
+    cardEl.appendChild(btn);
+  }
+}
+
+function renderFavouritesSection() {
+  const sec = document.getElementById('fav-section');
+  if (!sec) return;
+  const grid = sec.querySelector('.cards-grid');
+  if (!grid) return;
+
+  if (state.favourites.length === 0) {
+    sec.classList.remove('vis');
+    return;
+  }
+  sec.classList.add('vis');
+  grid.innerHTML = '';
+  state.favourites.forEach(code => {
+    const country = COUNTRIES.find(c => c.code === code);
+    if (country) grid.appendChild(renderCard(country));
+  });
+}
+
+// ===== AUTO-REFRESH =====
+function startAutoRefresh() {
+  if (state.autoRefreshInterval) clearInterval(state.autoRefreshInterval);
+  state.autoRefreshInterval = setInterval(() => {
+    // Silently bust cache for visible cards older than 10 min
+    const now = Date.now();
+    Object.keys(state.weatherCache).forEach(k => {
+      if (now - state.weatherCache[k].ts > 600000) delete state.weatherCache[k];
+    });
+  }, 60000);
+}
+
+// ===== BUILD UI =====
+function buildApp() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="logo-icon">🌍</span>
+        World<span>Weather</span>
+      </div>
+      <div class="nav-controls">
+        <button class="btn-ic ${state.unit==='metric'?'on':''}" data-unit="metric" onclick="setUnit('metric')">°C</button>
+        <button class="btn-ic ${state.unit==='imperial'?'on':''}" data-unit="imperial" onclick="setUnit('imperial')">°F</button>
+        <button class="btn-ic ${state.timeFormat==='12'?'on':''}" data-tfmt="12" onclick="setTimeFormat('12')">12h</button>
+        <button class="btn-ic ${state.timeFormat==='24'?'on':''}" data-tfmt="24" onclick="setTimeFormat('24')">24h</button>
+        <button id="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light mode">
+          <span class="ticon ticon-moon">🌙</span>
+          <span class="ticon ticon-sun">☀️</span>
+        </button>
+        <button id="refresh-btn" onclick="refreshAllCards()" title="Refresh weather">
+          <svg class="ri" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="requestMyLocation()" title="Use my location">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" class="hbg-clear">
+    <h1 class="hero-title">Weather Around the World</h1>
+    <p class="hero-sub">Real-time weather and local time for every capital city.</p>
+    <div class="hero-search">
+      <span class="hsi">🔍</span>
+      <input type="text" id="hero-search-input" placeholder="Search any country or capital city…" autocomplete="off"/>
+      <button class="hsc" id="hero-search-clear" onclick="clearHeroSearch()" title="Clear search">✕</button>
+      <div class="sdrop" id="hero-sdrop"></div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-pr" onclick="document.getElementById('all-section').scrollIntoView({behavior:'smooth'})">🌐 Browse All Countries</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">${COUNTRIES.length}</div><div class="lbl">Countries</div></div>
+      <div class="hero-stat"><div class="num">24/7</div><div class="lbl">Live Data</div></div>
+      <div class="hero-stat"><div class="num">195</div><div class="lbl">Capital Cities</div></div>
+      <div class="hero-stat"><div class="num">∞</div><div class="lbl">Time Zones</div></div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+
+    <!-- MY LOCATION CARD -->
+    <div style="margin-top:32px" id="myloc-card"></div>
+
+    <!-- FAVOURITES -->
+    <section class="section" id="fav-section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="dot" style="background:var(--yellow)"></span>⭐ Favourites</div>
+        <div class="sec-actions">
+          <button class="btn-ic" onclick="clearFavourites()" title="Clear all favourites" style="color:var(--red)">✕ Clear all</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="fav-grid"></div>
+    </section>
+
+    <!-- FEATURED CAPITALS -->
+    <section class="section" id="featured-section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="dot" style="background:var(--yellow)"></span>⭐ Featured Capitals</div>
+        <div class="sec-actions" style="font-size:.76rem;color:var(--text3)">Top cities around the world</div>
+      </div>
+      <div class="featured-scroll" id="featured-grid"></div>
+    </section>
+
+    <!-- ALL COUNTRIES -->
+    <section class="section" id="all-section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="dot"></span>🌍 All Countries</div>
+        <div class="sec-actions">
+          <button class="fbtn ${state.filter==='all'?'on':''}" data-filter="all" onclick="setFilter('all')">🌐 All</button>
+          <button class="fbtn ${state.filter==='Africa'?'on':''}" data-filter="Africa" onclick="setFilter('Africa')">🌍 Africa</button>
+          <button class="fbtn ${state.filter==='Americas'?'on':''}" data-filter="Americas" onclick="setFilter('Americas')">🌎 Americas</button>
+          <button class="fbtn ${state.filter==='Asia'?'on':''}" data-filter="Asia" onclick="setFilter('Asia')">🌏 Asia</button>
+          <button class="fbtn ${state.filter==='Europe'?'on':''}" data-filter="Europe" onclick="setFilter('Europe')">🏛️ Europe</button>
+          <button class="fbtn ${state.filter==='Oceania'?'on':''}" data-filter="Oceania" onclick="setFilter('Oceania')">🏝️ Oceania</button>
+          <button id="refresh-btn2" class="nav-icon-btn" onclick="refreshAllCards()" title="Refresh weather">
+            <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="search-result-label"></div>
+      <div class="cards-grid" id="all-grid"></div>
+      <div class="load-more-wrap">
+        <button id="lmbtn" onclick="loadMore()">Load More</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="footer">
+    <div class="footer-inner">
+      <div class="flogo">🌍 World<span>Weather</span></div>
+      <p class="ftxt">Real-time weather data for every country and capital city. Powered by <a href="https://open-meteo.com" target="_blank" style="color:var(--accent2)">Open-Meteo</a> — free, open-source, no API key required. Local times use IANA time zones with automatic DST handling.</p>
+      <div class="flinks">
+        <a href="https://open-meteo.com" target="_blank">Open-Meteo</a>
+        <a href="https://open-meteo.com/en/docs" target="_blank">API Docs</a>
+        <a href="https://www.iana.org/time-zones" target="_blank">IANA Timezones</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" onclick="handleOverlayClick(event)">
+    <div id="modal"></div>
+  </div>
+
+  <!-- BACK TO TOP -->
+  <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top" aria-label="Back to top">↑</button>
+  `;
+
+  // Render sections
+  renderFeaturedSection();
+  renderFavouritesSection();
+  renderAllSection();
+
+  // Search wiring
+  const navIn = document.getElementById('nav-search-input');
+  const heroIn = document.getElementById('hero-search-input');
+
+  navIn.addEventListener('input', () => {
+    const q = navIn.value.trim();
+    document.getElementById('nav-search-clear').style.display = q ? 'block' : 'none';
+    renderSearchDropdown(q, 'nav-sdrop');
+    // Also filter grid
+    state.searchQuery = q;
+    state.displayCount = 24;
+    if (!q) { renderAllSection(); return; }
+    renderAllSection();
+  });
+
+  heroIn.addEventListener('input', () => {
+    const q = heroIn.value.trim();
+    const clrBtn = document.getElementById('hero-search-clear');
+    if (clrBtn) clrBtn.style.display = q ? 'block' : 'none';
+    renderSearchDropdown(q, 'hero-sdrop');
+    state.searchQuery = q;
+    state.displayCount = 24;
+    renderAllSection();
+  });
+
+  // Close dropdowns on outside click
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-search') && !e.target.closest('.hero-search')) {
+      document.querySelectorAll('.sdrop').forEach(d => d.classList.remove('open'));
+    }
+  });
+
+  // Back-to-top: show after scrolling 400px
+  window.addEventListener('scroll', () => {
+    const btn = document.getElementById('back-to-top');
+    if (btn) btn.classList.toggle('vis', window.scrollY > 400);
+  }, { passive: true });
+
+  // Dynamic hero background — pick the most common condition from first visible cards
+  updateHeroBackground();
+
+  startAutoRefresh();
+}
+
+// ===== HERO BACKGROUND =====
+function updateHeroBackground() {
+  const hero = document.getElementById('hero');
+  if (!hero) return;
+  // Use the local hour to pick a baseline condition for the hero
+  const hour = new Date().getHours();
+  const isNight = hour < 6 || hour >= 20;
+  if (isNight) {
+    setHeroBg(hero, 'night'); return;
+  }
+  // Once cards start loading, pick the most frequent condition class
+  setTimeout(() => {
+    const cls = ['sunny','cloudy','rainy','snowy','stormy'];
+    const counts = {};
+    document.querySelectorAll('.weather-card').forEach(c => {
+      cls.forEach(k => { if (c.classList.contains(k)) counts[k] = (counts[k]||0)+1; });
+    });
+    const top = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+    setHeroBg(hero, top ? top[0] : 'clear');
+  }, 3500);
+}
+
+function setHeroBg(hero, cls) {
+  const map = { sunny:'clear', cloudy:'cloudy', rainy:'rainy', snowy:'snowy', stormy:'stormy', night:'night', clear:'clear' };
+  const all = ['hbg-clear','hbg-cloudy','hbg-rainy','hbg-snowy','hbg-stormy','hbg-night'];
+  hero.classList.remove(...all);
+  hero.classList.add('hbg-' + (map[cls] || 'clear'));
+}
+
+window.clearFavourites = function() {
+  state.favourites = [];
+  saveFavourites();
+  // Update all heart buttons on visible cards
+  document.querySelectorAll('.fav-btn').forEach(btn => {
+    btn.classList.remove('saved');
+    btn.title = 'Save to favourites';
+    btn.textContent = '🤍';
+  });
+  renderFavouritesSection();
+  showToast('Favourites cleared', 'inf');
+};
+
+window.clearNavSearch = function() {
+  const inp = document.getElementById('nav-search-input');
+  inp.value = '';
+  document.getElementById('nav-search-clear').style.display = 'none';
+  document.getElementById('nav-sdrop').classList.remove('open');
+  state.searchQuery = '';
+  renderAllSection();
+};
+
+window.clearHeroSearch = function() {
+  const inp = document.getElementById('hero-search-input');
+  inp.value = '';
+  document.getElementById('hero-search-clear').style.display = 'none';
+  document.getElementById('hero-sdrop').classList.remove('open');
+  state.searchQuery = '';
+  renderAllSection();
+};
+
+window.loadMore = function() {
+  state.displayCount += 24;
+  renderAllSection();
+};
+
+window.handleOverlayClick = function(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+};
+
+// Close modal on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  buildApp();
+});
+</script>
+</body>
+</html>
