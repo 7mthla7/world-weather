@@ -1867,12 +1867,6 @@ function buildApp() {
         <span class="logo-icon">🌍</span>
         World<span>Weather</span>
       </div>
-      <div class="nav-search">
-        <span class="si">🔍</span>
-        <input type="text" id="nav-search-input" placeholder="Search country or capital…" autocomplete="off"/>
-        <button class="sc" id="nav-search-clear" onclick="clearNavSearch()" title="Clear search">✕</button>
-        <div class="sdrop" id="nav-sdrop"></div>
-      </div>
       <div class="nav-controls">
         <button class="btn-ic ${state.unit==='metric'?'on':''}" data-unit="metric" onclick="setUnit('metric')">°C</button>
         <button class="btn-ic ${state.unit==='imperial'?'on':''}" data-unit="imperial" onclick="setUnit('imperial')">°F</button>
@@ -1896,6 +1890,12 @@ function buildApp() {
   <section id="hero" class="hbg-clear">
     <h1 class="hero-title">Weather Around the World</h1>
     <p class="hero-sub">Real-time weather and local time for every capital city.</p>
+    <div class="hero-search">
+      <span class="si">🔍</span>
+      <input type="text" id="nav-search-input" placeholder="Search country or capital…" autocomplete="off"/>
+      <button class="sc" id="nav-search-clear" onclick="clearNavSearch()" title="Clear search">✕</button>
+      <div class="sdrop" id="nav-sdrop"></div>
+    </div>
     <div class="hero-actions">
       <button class="btn-pr" onclick="document.getElementById('all-section').scrollIntoView({behavior:'smooth'})">🌐 Browse All Countries</button>
     </div>
@@ -2002,7 +2002,7 @@ function buildApp() {
 
   // Close dropdowns on outside click
   document.addEventListener('click', e => {
-    if (!e.target.closest('.nav-search')) {
+    if (!e.target.closest('.hero-search')) {
       document.querySelectorAll('.sdrop').forEach(d => d.classList.remove('open'));
     }
   });
