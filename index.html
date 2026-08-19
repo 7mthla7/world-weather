@@ -58,8 +58,8 @@ a{text-decoration:none;color:inherit}
 #theme-toggle .ticon-sun{right:4px;opacity:0}
 [data-theme="light"] #theme-toggle .ticon-moon{opacity:0}
 [data-theme="light"] #theme-toggle .ticon-sun{opacity:1}
-.sdrop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);z-index:200;max-height:320px;overflow-y:auto;display:none}
-.sdrop.open{display:block}
+.sdrop{position:absolute;top:calc(100% + 10px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);z-index:200;max-height:320px;overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.sdrop.open{opacity:1;visibility:visible;transform:translateY(0)}
 .si-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:background var(--transition)}
 .si-item:hover{background:var(--bg2)}
 .si-item .sflag{font-size:1.3rem;line-height:1;flex-shrink:0}
@@ -87,6 +87,16 @@ a{text-decoration:none;color:inherit}
 @keyframes heroOrb2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-40px,30px) scale(1.15)}}
 .hero-title{font-size:clamp(1.9rem,5vw,3.6rem);font-weight:800;line-height:1.1;margin-bottom:12px;background:linear-gradient(135deg,var(--text) 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .hero-sub{font-size:clamp(.95rem,2vw,1.15rem);color:var(--text2);max-width:500px;margin:0 auto 32px}
+.hero-search{max-width:480px;margin:0 auto 28px;position:relative}
+.hero-search input{width:100%;padding:15px 48px 15px 48px;border-radius:50px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:.96rem;font-weight:500;outline:none;box-shadow:var(--shadow);transition:border-color .25s ease,box-shadow .25s ease,transform .2s ease}
+.hero-search input::placeholder{color:var(--text3);font-weight:400}
+.hero-search input:hover{transform:translateY(-1px)}
+.hero-search input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.18),0 8px 28px rgba(59,130,246,.15)}
+.hero-search .si{position:absolute;left:19px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:1.05rem;transition:color .25s ease,transform .25s ease}
+.hero-search input:focus + .si{color:var(--accent);transform:translateY(-50%) scale(1.08)}
+.hero-search .sc{position:absolute;right:14px;top:50%;transform:translateY(-50%) scale(.7);color:var(--text3);font-size:.85rem;line-height:1;width:26px;height:26px;display:none;align-items:center;justify-content:center;border-radius:50%;background:var(--bg3);border:1px solid var(--border);cursor:pointer;opacity:0;transition:background .2s ease,color .2s ease,opacity .2s ease,transform .2s ease}
+.hero-search .sc.show{display:flex;opacity:1;transform:translateY(-50%) scale(1)}
+.hero-search .sc:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 .hero-stats{display:flex;justify-content:center;gap:28px;margin-top:36px;flex-wrap:wrap}
 .hero-stat .num{font-size:1.65rem;font-weight:700;color:var(--accent2)}
 .hero-stat .lbl{font-size:.74rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
@@ -1891,8 +1901,8 @@ function buildApp() {
     <h1 class="hero-title">Weather Around the World</h1>
     <p class="hero-sub">Real-time weather and local time for every capital city.</p>
     <div class="hero-search">
-      <span class="si">🔍</span>
       <input type="text" id="nav-search-input" placeholder="Search country or capital…" autocomplete="off"/>
+      <span class="si">🔍</span>
       <button class="sc" id="nav-search-clear" onclick="clearNavSearch()" title="Clear search">✕</button>
       <div class="sdrop" id="nav-sdrop"></div>
     </div>
@@ -1991,7 +2001,7 @@ function buildApp() {
 
   navIn.addEventListener('input', () => {
     const q = navIn.value.trim();
-    document.getElementById('nav-search-clear').style.display = q ? 'block' : 'none';
+    document.getElementById('nav-search-clear').classList.toggle('show', !!q);
     renderSearchDropdown(q, 'nav-sdrop');
     // Also filter grid
     state.searchQuery = q;
@@ -2064,7 +2074,7 @@ window.clearFavourites = function() {
 window.clearNavSearch = function() {
   const inp = document.getElementById('nav-search-input');
   inp.value = '';
-  document.getElementById('nav-search-clear').style.display = 'none';
+  document.getElementById('nav-search-clear').classList.remove('show');
   document.getElementById('nav-sdrop').classList.remove('open');
   state.searchQuery = '';
   renderAllSection();
