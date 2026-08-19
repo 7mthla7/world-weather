@@ -87,12 +87,6 @@ a{text-decoration:none;color:inherit}
 @keyframes heroOrb2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-40px,30px) scale(1.15)}}
 .hero-title{font-size:clamp(1.9rem,5vw,3.6rem);font-weight:800;line-height:1.1;margin-bottom:12px;background:linear-gradient(135deg,var(--text) 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .hero-sub{font-size:clamp(.95rem,2vw,1.15rem);color:var(--text2);max-width:500px;margin:0 auto 32px}
-.hero-search{max-width:540px;margin:0 auto;position:relative}
-.hero-search input{width:100%;padding:15px 48px 15px 50px;border-radius:50px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;outline:none;box-shadow:var(--shadow);transition:border-color var(--transition)}
-.hero-search input:focus{border-color:var(--accent)}
-.hero-search .hsi{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:1.1rem;pointer-events:none}
-.hero-search .hsc{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:1rem;line-height:1;padding:3px 6px;border-radius:6px;display:none;background:none;border:none;cursor:pointer}
-.hero-search .hsc:hover{background:var(--bg3);color:var(--text)}
 .hero-stats{display:flex;justify-content:center;gap:28px;margin-top:36px;flex-wrap:wrap}
 .hero-stat .num{font-size:1.65rem;font-weight:700;color:var(--accent2)}
 .hero-stat .lbl{font-size:.74rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
@@ -1463,7 +1457,6 @@ window.selectCountry = function(code) {
   if (!country) return;
   document.querySelectorAll('.sdrop').forEach(d => d.classList.remove('open'));
   document.getElementById('nav-search-input').value = '';
-  document.getElementById('hero-search-input').value = '';
   state.searchQuery = '';
   openModal(country);
 };
@@ -1503,8 +1496,8 @@ function renderAllSection() {
 function refreshAllCards() {
   if (state.refreshing) return;
   state.refreshing = true;
-  const btn = document.getElementById('refresh-btn');
-  if (btn) { btn.querySelector('.ri').classList.add('spin'); }
+  const spinIcons = document.querySelectorAll('#refresh-btn .ri, #refresh-btn2 .ri');
+  spinIcons.forEach(icon => icon.classList.add('spin'));
 
   // Bust cache for visible cards
   document.querySelectorAll('.weather-card[data-code],.feat-card[data-code]').forEach(card => {
@@ -1519,7 +1512,7 @@ function refreshAllCards() {
 
   setTimeout(() => {
     state.refreshing = false;
-    if (btn) btn.querySelector('.ri').classList.remove('spin');
+    spinIcons.forEach(icon => icon.classList.remove('spin'));
     showToast('Weather data refreshed', 'ok');
   }, 1500);
 }
@@ -1903,12 +1896,6 @@ function buildApp() {
   <section id="hero" class="hbg-clear">
     <h1 class="hero-title">Weather Around the World</h1>
     <p class="hero-sub">Real-time weather and local time for every capital city.</p>
-    <div class="hero-search">
-      <span class="hsi">🔍</span>
-      <input type="text" id="hero-search-input" placeholder="Search any country or capital city…" autocomplete="off"/>
-      <button class="hsc" id="hero-search-clear" onclick="clearHeroSearch()" title="Clear search">✕</button>
-      <div class="sdrop" id="hero-sdrop"></div>
-    </div>
     <div class="hero-actions">
       <button class="btn-pr" onclick="document.getElementById('all-section').scrollIntoView({behavior:'smooth'})">🌐 Browse All Countries</button>
     </div>
@@ -1958,7 +1945,7 @@ function buildApp() {
           <button class="fbtn ${state.filter==='Europe'?'on':''}" data-filter="Europe" onclick="setFilter('Europe')">🏛️ Europe</button>
           <button class="fbtn ${state.filter==='Oceania'?'on':''}" data-filter="Oceania" onclick="setFilter('Oceania')">🏝️ Oceania</button>
           <button id="refresh-btn2" class="nav-icon-btn" onclick="refreshAllCards()" title="Refresh weather">
-            <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <svg class="ri" viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           </button>
         </div>
       </div>
@@ -2001,7 +1988,6 @@ function buildApp() {
 
   // Search wiring
   const navIn = document.getElementById('nav-search-input');
-  const heroIn = document.getElementById('hero-search-input');
 
   navIn.addEventListener('input', () => {
     const q = navIn.value.trim();
@@ -2014,19 +2000,9 @@ function buildApp() {
     renderAllSection();
   });
 
-  heroIn.addEventListener('input', () => {
-    const q = heroIn.value.trim();
-    const clrBtn = document.getElementById('hero-search-clear');
-    if (clrBtn) clrBtn.style.display = q ? 'block' : 'none';
-    renderSearchDropdown(q, 'hero-sdrop');
-    state.searchQuery = q;
-    state.displayCount = 24;
-    renderAllSection();
-  });
-
   // Close dropdowns on outside click
   document.addEventListener('click', e => {
-    if (!e.target.closest('.nav-search') && !e.target.closest('.hero-search')) {
+    if (!e.target.closest('.nav-search')) {
       document.querySelectorAll('.sdrop').forEach(d => d.classList.remove('open'));
     }
   });
@@ -2090,15 +2066,6 @@ window.clearNavSearch = function() {
   inp.value = '';
   document.getElementById('nav-search-clear').style.display = 'none';
   document.getElementById('nav-sdrop').classList.remove('open');
-  state.searchQuery = '';
-  renderAllSection();
-};
-
-window.clearHeroSearch = function() {
-  const inp = document.getElementById('hero-search-input');
-  inp.value = '';
-  document.getElementById('hero-search-clear').style.display = 'none';
-  document.getElementById('hero-sdrop').classList.remove('open');
   state.searchQuery = '';
   renderAllSection();
 };
