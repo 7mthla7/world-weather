@@ -1874,6 +1874,12 @@ function buildApp() {
         <span class="logo-icon">🌍</span>
         World<span>Weather</span>
       </div>
+      <div class="nav-search">
+        <span class="si">🔍</span>
+        <input type="text" id="nav-search-input" placeholder="Search country or capital…" autocomplete="off"/>
+        <button class="sc" id="nav-search-clear" onclick="clearNavSearch()" title="Clear search">✕</button>
+        <div class="sdrop" id="nav-sdrop"></div>
+      </div>
       <div class="nav-controls">
         <button class="btn-ic ${state.unit==='metric'?'on':''}" data-unit="metric" onclick="setUnit('metric')">°C</button>
         <button class="btn-ic ${state.unit==='imperial'?'on':''}" data-unit="imperial" onclick="setUnit('imperial')">°F</button>
